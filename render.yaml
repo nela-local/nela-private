@@ -1,0 +1,30 @@
+services:
+  # Stateless document parser for the NELA integration API (services/document-parser).
+  # Public URL, but every /parse call needs NELA_PARSER_TOKEN; copy the generated
+  # value into nela-backend's NELA_PARSER_TOKEN and never expose it to a browser.
+  - type: web
+    name: nela-document-parser
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/document-parser/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - services/document-parser/**
+        - crates/document-parser/**
+        - Cargo.lock
+        - Cargo.toml
+    envVars:
+      - key: PORT
+        value: "8091"
+      - key: NELA_PARSER_BIND
+        value: 0.0.0.0:8091
+      - key: NELA_PARSER_TOKEN
+        generateValue: true
+      - key: NELA_PARSER_OCR
+        value: "1"
+      - key: NELA_PARSER_TIMEOUT_SECONDS
+        value: "45"
