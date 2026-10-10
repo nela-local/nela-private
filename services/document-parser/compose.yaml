@@ -1,0 +1,22 @@
+services:
+  parser:
+    build:
+      context: ../..
+      dockerfile: services/document-parser/Dockerfile
+    environment:
+      NELA_PARSER_TOKEN: ${NELA_PARSER_TOKEN:?Set a parser token of at least 32 characters}
+      NELA_PARSER_OCR: ${NELA_PARSER_OCR:-0}
+    ports:
+      - "127.0.0.1:8091:8091"
+    read_only: true
+    tmpfs:
+      - /tmp:size=192m,mode=1777,noexec,nosuid,nodev
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [parser-internal]
+networks:
+  parser-internal:
+    internal: true

@@ -1,0 +1,4 @@
+[workspace]
+members = ["crates/document-parser", "services/document-parser"]
+exclude = ["genhat-desktop/src-tauri"]
+resolver = "2"

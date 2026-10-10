@@ -4,6 +4,7 @@ models/
 
 # App's binary files and build/dist directories
 build/
+/target/
 dist/
 .kittify/
 scripts/

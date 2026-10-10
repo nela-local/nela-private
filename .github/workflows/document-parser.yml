@@ -1,0 +1,41 @@
+name: Document parser
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "crates/**"
+      - "services/document-parser/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/document-parser.yml"
+  pull_request:
+    paths:
+      - "crates/**"
+      - "services/document-parser/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+
+concurrency:
+  group: parser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Parser library and service
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: OCR tools for the ignored OCR tests
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends tesseract-ocr poppler-utils
+      - run: cargo build --locked --workspace
+      - run: cargo test --locked --workspace
+      - name: OCR tests
+        env:
+          NELA_PARSER_OCR: "1"
+        run: cargo test --locked --workspace -- --ignored
+      - run: cargo clippy --locked --workspace -- -D warnings
