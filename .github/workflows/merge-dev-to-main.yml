@@ -45,7 +45,8 @@ jobs:
 
       # ── Rust backend tests ──────────────────────────────────────────
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        # Rust 1.100 Cargo layout breaks ort-sys 2.0.0-rc.13 used by this crate.
+        uses: dtolnay/rust-toolchain@1.99.1
 
       - name: Cache Cargo registry & build
         uses: actions/cache@v4

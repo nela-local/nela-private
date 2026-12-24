@@ -47,7 +47,10 @@ jobs:
         working-directory: genhat-desktop
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        # Rust 1.100 switched Cargo to the new build-dir layout. ort-sys
+        # 2.0.0-rc.13 (pinned by fastembed 5.17) still walks OUT_DIR with a
+        # fixed parent depth and panics on Windows while copying DirectML.dll.
+        uses: dtolnay/rust-toolchain@1.99.1
 
       - name: Apply workflow version to Tauri package
         working-directory: genhat-desktop

@@ -41,7 +41,8 @@ jobs:
         run: npm ci
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        # Keep OS builds on the last Cargo layout that ort-sys 2.0.0-rc.13 supports.
+        uses: dtolnay/rust-toolchain@1.99.1
 
       - name: Ensure model placeholders
         shell: bash
