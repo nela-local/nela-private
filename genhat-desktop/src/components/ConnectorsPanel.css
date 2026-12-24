@@ -119,11 +119,28 @@
   align-items: flex-start;
 }
 
+.conn-provider-main {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.conn-provider-copy {
+  min-width: 0;
+}
+
 .conn-provider-name,
 .conn-conn-title {
   font-size: 0.85rem;
   font-weight: 560;
   color: var(--color-txt);
+}
+
+.conn-conn-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .conn-muted {
@@ -180,6 +197,30 @@
 .conn-btn.danger {
   border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-glass-border));
   color: var(--color-danger);
+}
+
+.conn-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin-left: auto;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-txt-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.conn-star:hover {
+  color: var(--color-neon);
+  border-color: var(--color-glass-border);
+}
+
+.conn-star.is-on {
+  color: var(--color-neon);
 }
 
 .conn-pill {

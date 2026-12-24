@@ -25,8 +25,9 @@ const AUTOSTART_FIRST_LAUNCH_MAX_FILES: usize = 400;
 
 pub struct DocGraphEngine {
     pub data_dir: PathBuf,
-    /// Thread-safe structural knowledge graph (Arc shared via DocGraphState).
-    pub kb: RwLock<KnowledgeBase>,
+    /// Lazily-hydrated thread-safe structural knowledge graph.
+    /// Avoids blocking cold app launch on large `graph.bin` / `vectors.bin` deserialization.
+    kb_cell: std::sync::OnceLock<RwLock<KnowledgeBase>>,
     pub index: Arc<TantivyIndex>,
     embedder: Mutex<Option<Arc<Embedder>>>,
     /// Pass 1 (foreground) busy flag.
@@ -49,12 +50,9 @@ impl DocGraphEngine {
         let index_dir = data_dir.join("tantivy_index");
         let index = Arc::new(TantivyIndex::open(&index_dir)?);
 
-        let mut kb = KnowledgeBase::load_graph(&data_dir.join("graph.bin"))?;
-        kb.load_vectors(&data_dir.join("vectors.bin"))?;
-
         Ok(Self {
             data_dir,
-            kb: RwLock::new(kb),
+            kb_cell: std::sync::OnceLock::new(),
             index,
             embedder: Mutex::new(None),
             indexing: AtomicBool::new(false),
@@ -66,6 +64,25 @@ impl DocGraphEngine {
             bg_total: AtomicUsize::new(0),
             bg_handle: Mutex::new(None),
             live_watch: Mutex::new(None),
+        })
+    }
+
+    /// Lazily load `KnowledgeBase` from disk on first real query or sync.
+    pub fn kb(&self) -> &RwLock<KnowledgeBase> {
+        self.kb_cell.get_or_init(|| {
+            let graph_path = self.data_dir.join("graph.bin");
+            let mut kb = match KnowledgeBase::load_graph(&graph_path) {
+                Ok(kb) => kb,
+                Err(e) => {
+                    log::error!("Failed to load doc-graph graph.bin (starting fresh): {e}");
+                    KnowledgeBase::new()
+                }
+            };
+            if let Err(e) = kb.load_vectors(&self.data_dir.join("vectors.bin")) {
+                log::warn!("Failed to load doc-graph vectors.bin: {e}");
+            }
+            let _ = kb.save_stats_cache(&self.data_dir);
+            RwLock::new(kb)
         })
     }
 
@@ -103,7 +120,22 @@ impl DocGraphEngine {
     }
 
     pub fn stats(&self) -> KnowledgeBaseStats {
-        self.kb.read().stats()
+        if let Some(kb) = self.kb_cell.get() {
+            return kb.read().stats();
+        }
+        if let Some(cached) = KnowledgeBase::load_stats_cache(&self.data_dir) {
+            return cached;
+        }
+        if !self.data_dir.join("graph.bin").exists() && !self.data_dir.join("vectors.bin").exists()
+        {
+            return KnowledgeBaseStats {
+                nodes: 0,
+                edges: 0,
+                chunks: 0,
+                vectors: 0,
+            };
+        }
+        self.kb().read().stats()
     }
 
     pub fn background_status(&self) -> BackgroundIndexStatus {
@@ -129,11 +161,15 @@ impl DocGraphEngine {
 
     pub fn clear(&self) -> Result<(), EngineError> {
         self.request_cancel_pass2();
-        {
-            let mut kb = self.kb.write();
+        if let Some(kb_lock) = self.kb_cell.get() {
+            let mut kb = kb_lock.write();
             *kb = KnowledgeBase::new();
             kb.save_graph(&self.data_dir.join("graph.bin"))?;
             kb.save_vectors(&self.data_dir.join("vectors.bin"))?;
+        } else {
+            let empty_kb = KnowledgeBase::new();
+            empty_kb.save_graph(&self.data_dir.join("graph.bin"))?;
+            empty_kb.save_vectors(&self.data_dir.join("vectors.bin"))?;
         }
         self.index.clear()?;
         let _ = self.index.commit();
@@ -149,6 +185,18 @@ impl DocGraphEngine {
         self: &Arc<Self>,
         app: Option<tauri::AppHandle>,
     ) {
+        let skip_env = matches!(
+            std::env::var("NELA_SKIP_AUTO_INDEX").as_deref(),
+            Ok("1") | Ok("true") | Ok("TRUE")
+        ) || matches!(
+            std::env::var("NELA_E2E").as_deref(),
+            Ok("1") | Ok("true") | Ok("TRUE")
+        );
+        if skip_env {
+            log::info!("Doc-graph autostart skipped via env (NELA_SKIP_AUTO_INDEX / NELA_E2E)");
+            return;
+        }
+
         if !self.try_begin_indexing() {
             log::info!("Doc-graph autostart skipped (indexing already in progress)");
             return;
@@ -159,7 +207,20 @@ impl DocGraphEngine {
             .name("doc-graph-autostart".into())
             .spawn(move || {
                 budget::lower_current_thread_priority();
-                let budget = IndexerBudget::detect();
+                let host = crate::governor::HostProfile::detect();
+                if host.available_ram_mb > 0 && host.available_ram_mb < 2048 {
+                    log::info!(
+                        "Doc-graph autostart deferred (low available RAM: {} MiB < 2048 MiB)",
+                        host.available_ram_mb
+                    );
+                    engine.end_indexing();
+                    return;
+                }
+                let budget = IndexerBudget::from_host(
+                    &host,
+                    crate::governor::probe_on_battery(),
+                    false,
+                );
                 if budget.on_battery {
                     log::info!(
                         "Doc-graph autostart skipped (on battery; {})",
@@ -215,7 +276,7 @@ impl DocGraphEngine {
                     crate::doc_graph::engine::run_incremental_sync(
                         &home,
                         &engine.data_dir,
-                        &engine.kb,
+                        engine.kb(),
                         &engine.index,
                         &embedder,
                         max_files,
@@ -372,7 +433,7 @@ impl DocGraphEngine {
                             )
                             .or_else(|| FileFingerprint::from_path(&path));
                             {
-                                let mut kb = self.kb.write();
+                                let mut kb = self.kb().write();
                                 if let Err(e) =
                                     crate::doc_graph::graph::builder::assemble_graph_only(
                                         &mut kb, &path, &doc,
@@ -464,7 +525,7 @@ impl DocGraphEngine {
     }
 
     fn persist_graph(&self) -> Result<(), EngineError> {
-        let kb = self.kb.read();
+        let kb = self.kb().read();
         kb.save_graph(&self.data_dir.join("graph.bin"))?;
         kb.save_vectors(&self.data_dir.join("vectors.bin"))?;
         Ok(())

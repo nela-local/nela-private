@@ -1,0 +1,1 @@
+{"theme":"academic","density":"balanced","slides":[{"layout":"title","variant":"editorial","kicker":"audience","content_ids":["deck_title","summary"]},{"layout":"process","variant":"vertical","content_ids":["pipe_title","p1","p2","p3","p4"]},{"layout":"table","table":"pipeline","content_ids":["pipe_title"]}]}

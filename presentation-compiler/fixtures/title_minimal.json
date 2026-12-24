@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "title_minimal",
+  "theme": "modern_minimal",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "title",
+      "variant": "minimal",
+      "kicker": "Briefing",
+      "title": "A quieter slide",
+      "subtitle": "Whitespace carries the hierarchy."
+    }
+  ]
+}

@@ -152,6 +152,39 @@ pub fn build_list_companies_export() -> String {
     )
 }
 
+/// The company currently open in Tally, not every company in the data folder.
+/// Uses the same inline-collection shape as the day book export. No `SVCURRENTCOMPANY`,
+/// so a saved name cannot pin the previous company.
+pub fn build_active_company_export() -> String {
+    r#"<ENVELOPE>
+  <HEADER>
+    <VERSION>1</VERSION>
+    <TALLYREQUEST>Export</TALLYREQUEST>
+    <TYPE>Collection</TYPE>
+    <ID>NELA Active Company</ID>
+  </HEADER>
+  <BODY>
+    <DESC>
+      <STATICVARIABLES>
+        <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+      </STATICVARIABLES>
+      <TDL>
+        <TDLMESSAGE>
+          <COLLECTION NAME="NELA Active Company" ISMODIFY="No">
+            <TYPE>Company</TYPE>
+            <FILTER>NELAActiveCo</FILTER>
+            <NATIVEMETHOD>Name</NATIVEMETHOD>
+          </COLLECTION>
+          <SYSTEM TYPE="Formulae" NAME="NELAActiveCo">$Name = $$CurrentCompany</SYSTEM>
+        </TDLMESSAGE>
+      </TDL>
+    </DESC>
+  </BODY>
+</ENVELOPE>
+"#
+    .to_string()
+}
+
 /// Minimal export to verify HTTP + company context.
 pub fn build_ping_export(company: Option<&str>) -> String {
     // List of Ledgers with a tiny fetch — works when a company is loaded.
@@ -168,6 +201,7 @@ pub fn build_list_ledgers_export(company: Option<&str>, child_of: Option<&str>) 
           <COLLECTION NAME="NELA Ledgers" ISMODIFY="No">
             <TYPE>Ledger</TYPE>
             <CHILDOF>{}</CHILDOF>
+            <BELONGSTO>Yes</BELONGSTO>
             <NATIVEMETHOD>Name</NATIVEMETHOD>
             <NATIVEMETHOD>Parent</NATIVEMETHOD>
             <NATIVEMETHOD>ClosingBalance</NATIVEMETHOD>
@@ -216,13 +250,46 @@ pub fn build_trial_balance_export(
     from: Option<&str>,
     to: Option<&str>,
 ) -> String {
+    build_named_data_report("Trial Balance", company, from, to, false)
+}
+
+/// Balance Sheet Data export. Catalog ID is `Balance Sheet`.
+pub fn build_balance_sheet_export(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+) -> String {
+    build_named_data_report("Balance Sheet", company, from, to, true)
+}
+
+/// Profit and Loss Data export. Catalog ID is `Profit and Loss`.
+pub fn build_profit_and_loss_export(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+) -> String {
+    build_named_data_report("Profit and Loss", company, from, to, true)
+}
+
+fn build_named_data_report(
+    report_id: &str,
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    explode: bool,
+) -> String {
+    let extra = if explode {
+        "        <EXPLODEFLAG>Yes</EXPLODEFLAG>\n"
+    } else {
+        ""
+    };
     format!(
         r#"<ENVELOPE>
   <HEADER>
     <VERSION>1</VERSION>
     <TALLYREQUEST>Export</TALLYREQUEST>
     <TYPE>Data</TYPE>
-    <ID>Trial Balance</ID>
+    <ID>{id}</ID>
   </HEADER>
   <BODY>
     <DESC>
@@ -230,48 +297,149 @@ pub fn build_trial_balance_export(
   </BODY>
 </ENVELOPE>
 "#,
-        vars = static_vars_with_date_style(company, from, to, "", true),
+        id = escape_xml(report_id),
+        vars = static_vars_with_date_style(company, from, to, extra, true),
     )
 }
 
-pub fn build_daybook_export(
+/// Export chart-of-accounts groups (hierarchy for outstanding fallbacks).
+pub fn build_list_groups_export(company: Option<&str>) -> String {
+    format!(
+        r#"<ENVELOPE>
+  <HEADER>
+    <VERSION>1</VERSION>
+    <TALLYREQUEST>Export</TALLYREQUEST>
+    <TYPE>Collection</TYPE>
+    <ID>List of Groups</ID>
+  </HEADER>
+  <BODY>
+    <DESC>
+{vars}    </DESC>
+  </BODY>
+</ENVELOPE>
+"#,
+        vars = static_vars(company, None, None, ""),
+    )
+}
+
+/// Bill-wise receivables / payables report (optional; company must use bill-wise).
+pub fn build_bills_export(
+    report_id: &str,
     company: Option<&str>,
     from: Option<&str>,
     to: Option<&str>,
-    voucher_type: Option<&str>,
 ) -> String {
-    let mut extra = String::new();
-    let mut tdl = String::new();
-    if let Some(vt) = voucher_type.filter(|s| !s.is_empty()) {
-        tdl = format!(
-            r#"
-      <TDL>
-        <TDLMESSAGE>
-          <SYSTEM TYPE="Formulae" NAME="NELAVchTypeFilter">$VoucherTypeName = "{vt}"</SYSTEM>
-        </TDLMESSAGE>
-      </TDL>
-"#,
-            vt = escape_xml(vt)
-        );
-        extra.push_str(
-            "        <!-- voucher type filter applied via TDL when supported -->\n",
-        );
-    }
     format!(
         r#"<ENVELOPE>
   <HEADER>
     <VERSION>1</VERSION>
     <TALLYREQUEST>Export</TALLYREQUEST>
     <TYPE>Data</TYPE>
-    <ID>Day Book</ID>
+    <ID>{id}</ID>
   </HEADER>
   <BODY>
     <DESC>
-{vars}{tdl}    </DESC>
+{vars}    </DESC>
   </BODY>
 </ENVELOPE>
 "#,
-        vars = static_vars_with_date_style(company, from, to, &extra, true),
-        tdl = tdl,
+        id = escape_xml(report_id),
+        vars = static_vars_with_date_style(company, from, to, "", true),
+    )
+}
+
+/// Export vouchers for a period.
+///
+/// Built-in `Day Book` (TYPE=Data) ignores `SVFROMDATE`/`SVTODATE` on many TallyPrime
+/// builds and only returns the company current-date vouchers. A voucher `Collection`
+/// returns the full set; voucher-type can be narrowed server-side (`$VoucherTypeName`),
+/// but date filters on `$Date` are unreliable — callers must filter dates client-side.
+pub fn build_daybook_export(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    voucher_type: Option<&str>,
+) -> String {
+    build_voucher_collection_export(company, from, to, voucher_type, true)
+}
+
+/// Sales totals / projection need date, party, amount, and ledger names so
+/// export vs domestic invoices can be split. Full ledger-leg dumps are too large.
+pub fn build_sales_export(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+) -> String {
+    build_voucher_collection_export_with_fetch(
+        company,
+        from,
+        to,
+        Some("Sales"),
+        "Date, VoucherTypeName, VoucherNumber, PartyLedgerName, Amount, AllLedgerEntries.LedgerName, AllLedgerEntries.Amount",
+    )
+}
+
+fn build_voucher_collection_export(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    voucher_type: Option<&str>,
+    include_ledger_entries: bool,
+) -> String {
+    let fetch = if include_ledger_entries {
+        "Date, VoucherTypeName, VoucherNumber, PartyLedgerName, Narration, Amount, AllLedgerEntries"
+    } else {
+        "Date, VoucherTypeName, VoucherNumber, PartyLedgerName, Amount"
+    };
+    build_voucher_collection_export_with_fetch(company, from, to, voucher_type, fetch)
+}
+
+fn build_voucher_collection_export_with_fetch(
+    company: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    voucher_type: Option<&str>,
+    fetch: &str,
+) -> String {
+    // Keep period vars for diagnostics / future Tally builds; do not rely on them.
+    let _ = (from, to);
+    let (filter_xml, formula_xml) = match voucher_type.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(vt) => (
+            "        <FILTER>NELAVchTypeFilter</FILTER>\n".to_string(),
+            format!(
+                r#"      <SYSTEM TYPE="Formulae" NAME="NELAVchTypeFilter">$VoucherTypeName = "{vt}"</SYSTEM>
+"#,
+                vt = escape_xml(vt)
+            ),
+        ),
+        None => (String::new(), String::new()),
+    };
+
+    format!(
+        r#"<ENVELOPE>
+  <HEADER>
+    <VERSION>1</VERSION>
+    <TALLYREQUEST>Export</TALLYREQUEST>
+    <TYPE>Collection</TYPE>
+    <ID>NELA DayBook</ID>
+  </HEADER>
+  <BODY>
+    <DESC>
+{vars}      <TDL>
+        <TDLMESSAGE>
+          <COLLECTION NAME="NELA DayBook" ISMODIFY="No">
+            <TYPE>Voucher</TYPE>
+            <FETCH>{fetch}</FETCH>
+{filter}          </COLLECTION>
+{formula}        </TDLMESSAGE>
+      </TDL>
+    </DESC>
+  </BODY>
+</ENVELOPE>
+"#,
+        vars = static_vars(company, None, None, ""),
+        fetch = fetch,
+        filter = filter_xml,
+        formula = formula_xml,
     )
 }

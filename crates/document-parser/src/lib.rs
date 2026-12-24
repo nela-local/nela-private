@@ -531,7 +531,7 @@ fn slide_order(zip: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Result<Vec<String>, 
                 for a in e.attributes() {
                     let a = a.map_err(|_| "invalid_relationship")?;
                     let value = a
-                        .unescape_value()
+                        .decode_and_unescape_value(reader.decoder())
                         .map_err(|_| "invalid_relationship")?
                         .into_owned();
                     match a.key.as_ref() {
@@ -560,7 +560,9 @@ fn slide_order(zip: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Result<Vec<String>, 
                 for a in e.attributes() {
                     let a = a.map_err(|_| "invalid_presentation")?;
                     if a.key.as_ref() == b"r:id" {
-                        let id = a.unescape_value().map_err(|_| "invalid_presentation")?;
+                        let id = a
+                            .decode_and_unescape_value(reader.decoder())
+                            .map_err(|_| "invalid_presentation")?;
                         order.push(
                             targets
                                 .get(id.as_ref())

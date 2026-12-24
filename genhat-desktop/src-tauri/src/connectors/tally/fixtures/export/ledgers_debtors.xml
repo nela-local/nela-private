@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<ENVELOPE>
+ <HEADER>
+  <VERSION>1</VERSION>
+  <STATUS>1</STATUS>
+ </HEADER>
+ <BODY>
+  <DATA>
+   <COLLECTION>
+    <LEDGER NAME="Udaya Enterprises 0001" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1126.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Acme Logistics 0002" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1138.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Stores 0003" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1149.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Horizon Agency 0004" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1161.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Zenith Enterprises 0005" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1172.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Vertex Logistics 0006" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1184.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ravi Enterprises 0007 एजेंसी" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1195.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Nexus Traders 0008" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1207.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Acme Enterprises 0009" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1218.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ganga Stores 0010" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1230.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Quantum Wholesale 0011 &amp; Co." RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1241.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Acme Distributors 0012" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1253.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ganga Logistics 0013" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1264.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Udaya Logistics 0014 एजेंसी" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1276.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Nexus Stores 0015" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1287.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Omega Wholesale 0016" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1299.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Pharma 0017" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1310.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Acme Pharma 0018" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1322.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Falcon Logistics 0019" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1333.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Nexus Mart 0020" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1345.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Agency 0021 व्यापार" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1356.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Kaveri Enterprises 0022 &amp; Co." RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1368.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Coastal Corp 0023" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1379.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Delta Mart 0024" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1391.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Lotus Wholesale 0025" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1402.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Pharma 0026" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1414.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Bharat Logistics 0027" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1425.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Omega Distributors 0028 व्यापार" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1437.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Metro Enterprises 0029" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1448.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ravi Supplies 0030" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1460.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Udaya Wholesale 0031" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1471.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Lotus Wholesale 0032" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1483.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ganga Logistics 0033 &amp; Co." RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1494.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Coastal Traders 0034" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1506.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Vertex Stores 0035 स्टोर्स" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1517.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Coastal Stores 0036" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1529.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Delta Corp 0037" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1540.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Industries 0038" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1552.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Udaya Mart 0039" RESERVEDNAME="">
+     <PARENT TYPE="String">West Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1563.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Falcon Mart 0040" RESERVEDNAME="">
+     <PARENT TYPE="String">East Zone Debtors</PARENT>
+     <CLOSINGBALANCE>1575.00</CLOSINGBALANCE>
+    </LEDGER>
+   </COLLECTION>
+
+  </DATA>
+ </BODY>
+</ENVELOPE>

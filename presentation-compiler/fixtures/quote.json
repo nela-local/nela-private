@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "quote",
+  "theme": "elegant_serif",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "quote",
+      "message": "The model chooses the layout. The compiler chooses the inches.",
+      "attribution": "NELA compiler note"
+    }
+  ]
+}

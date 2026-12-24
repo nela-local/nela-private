@@ -1,11 +1,15 @@
 import { create } from "zustand";
+import { isNelaE2E } from "../app/e2e/nelaE2eFlags";
 
 export type TallyAccessKind =
   | "list_ledgers"
   | "trial_balance"
+  | "balance_sheet"
+  | "profit_and_loss"
   | "daybook"
   | "outstanding"
   | "sales"
+  | "sales_projection"
   | "cash_bank"
   | "live_dashboard"
   | "export_excel";
@@ -73,6 +77,10 @@ export const isTallySessionTrusted = () =>
 export const openTallyAccessConfirm = (
   request: TallyAccessRequest
 ): Promise<TallyAccessConfirmResult> => {
+  if (isNelaE2E()) {
+    grantTallySessionTrust();
+    return Promise.resolve({ confirmed: true, request, remember: true });
+  }
   if (useTallyAccessConfirmStore.getState().sessionTrusted) {
     return Promise.resolve({ confirmed: true, request, remember: true });
   }
@@ -88,5 +96,6 @@ export const openTallyAccessConfirm = (
 
 export const useTallyAccessConfirmStore = create<TallyAccessConfirmState>(() => ({
   pending: null,
-  sessionTrusted: false,
+  // Auto-trust under hybrid E2E so Allow cards never block the suite.
+  sessionTrusted: isNelaE2E(),
 }));

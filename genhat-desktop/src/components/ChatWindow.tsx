@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, memo, useCallback, useMemo } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { X, Wrench } from "lucide-react";
+import { BookOpen, Calculator, X, Wrench } from "lucide-react";
 import MarkdownRenderer from "./MarkdownRenderer";
 import type { ChatMessage, MediaAsset, IngestionStatus, ChatMode, ChatSession } from "../types";
 import { COPY } from "../app/copy";
@@ -49,6 +49,9 @@ import { useTelegramConnectPromptStore } from "../stores/telegramConnectPromptSt
 import { useDriveAccessConfirmStore } from "../stores/driveAccessConfirmStore";
 import { useDriveConnectPromptStore } from "../stores/driveConnectPromptStore";
 import { useTallyAccessConfirmStore } from "../stores/tallyAccessConfirmStore";
+import { useTallyStore } from "../stores/tallyStore";
+import { useTallyCompanyFileStore } from "../stores/tallyCompanyFileStore";
+import TallyBooksPanel from "./TallyBooksPanel";
 import { scrubChatArtifactProtocol } from "../app/streamArtifactParser";
 import { useNelaLogoSrc } from "../hooks/useTheme";
 import { useChatFileDrop } from "../hooks/useChatFileDrop";
@@ -219,6 +222,27 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
   const telegramConnectPrompt = useTelegramConnectPromptStore((s) => s.visible);
   const driveAccessPending = useDriveAccessConfirmStore((s) => s.pending);
   const tallyAccessPending = useTallyAccessConfirmStore((s) => s.pending);
+  const tallyConnected = useTallyStore((s) => s.connected);
+  const tallyBooksOnlyPref = useTallyStore((s) => s.booksOnly);
+  const setTallyBooksOnly = useTallyStore((s) => s.setBooksOnly);
+  const refreshTally = useTallyStore((s) => s.refresh);
+  const tallyBooksOnly = tallyConnected && tallyBooksOnlyPref;
+  const [booksOpen, setBooksOpen] = useState(false);
+  const pendingTallyQuestion = useTallyCompanyFileStore((s) => s.pendingQuestion);
+  const clearPendingTallyQuestion = useTallyCompanyFileStore((s) => s.clearPendingQuestion);
+
+  useEffect(() => {
+    void refreshTally();
+  }, [refreshTally]);
+
+  const onSendRef = useRef(onSend);
+  onSendRef.current = onSend;
+  useEffect(() => {
+    if (!pendingTallyQuestion || isLoading) return;
+    const question = pendingTallyQuestion;
+    clearPendingTallyQuestion();
+    onSendRef.current(question);
+  }, [pendingTallyQuestion, isLoading, clearPendingTallyQuestion]);
   const driveConnectPrompt = useDriveConnectPromptStore((s) => s.visible);
   const logoSrc = useNelaLogoSrc();
 
@@ -401,18 +425,65 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
           rows={1}
           className="slash-input-textarea w-full border-none outline-none text-[0.92rem] py-2 px-1 min-h-[40px] max-h-[200px] resize-none leading-relaxed font-inherit placeholder:text-txt-muted overflow-hidden"
           data-tour="chat-input"
+          data-testid="chat-input"
         />
       </div>
     </div>
   );
 
+  const renderTallyOnlyButton = () => {
+    if (!tallyConnected || (chatMode !== "text" && chatMode !== "mindmap")) return null;
+    return (
+      <>
+      <button
+        type="button"
+        className="shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 text-[0.75rem] font-medium rounded-xl border border-glass-border bg-glass-bg text-txt-secondary hover:border-neon hover:text-neon"
+        onClick={() => setBooksOpen(true)}
+      >
+        <BookOpen size={14} />
+        <span>Books</span>
+      </button>
+      <button
+        type="button"
+        className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 text-[0.75rem] font-medium rounded-xl border transition-all duration-200 ${
+          tallyBooksOnlyPref
+            ? "border-neon bg-neon-subtle text-neon"
+            : "border-glass-border bg-glass-bg text-txt-secondary hover:border-neon hover:text-neon"
+        }`}
+        aria-pressed={tallyBooksOnlyPref}
+        title={
+          tallyBooksOnlyPref
+            ? "Tally only is on. Web search, files, email, and Drive are off. Answers use Tally data."
+            : "Tally only is off. Chat can also search the web and other sources."
+        }
+        onClick={() => setTallyBooksOnly(!tallyBooksOnlyPref)}
+      >
+        <Calculator size={14} />
+        <span>Tally only</span>
+        <span
+          className={`relative inline-flex h-4 w-8 rounded-full transition-colors ${
+            tallyBooksOnlyPref ? "bg-neon" : "bg-void-700"
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform ${
+              tallyBooksOnlyPref ? "translate-x-4" : "translate-x-0.5"
+            }`}
+          />
+        </span>
+      </button>
+      </>
+    );
+  };
+
   const hasMessages = messages.length > 0 || isLoading;
   const showAttachButton = showRagControls || chatMode === "vision";
   const visionFileName = visionImagePath ? visionImagePath.split(/[/\\]/).pop() ?? "image" : "image";
   const canToggleThinking = Boolean(onToggleThinking);
-  const canToggleRag = chatMode === "text" && Boolean(onToggleRagEnabled);
-  const canToggleWeb = chatMode === "text" && Boolean(onToggleWebEnabled);
-  const canToggleFileIndexer = chatMode === "text" && Boolean(onToggleFileIndexerEnabled);
+  const outsideSourcesLocked = tallyBooksOnly;
+  const canToggleRag = chatMode === "text" && Boolean(onToggleRagEnabled) && !outsideSourcesLocked;
+  const canToggleWeb = chatMode === "text" && Boolean(onToggleWebEnabled) && !outsideSourcesLocked;
+  const canToggleFileIndexer = chatMode === "text" && Boolean(onToggleFileIndexerEnabled) && !outsideSourcesLocked;
   const computerUseEnabled = useComputerUseStore((s) => s.enabled);
 
   useEffect(() => {
@@ -434,7 +505,7 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
           {advanced && (
             <button
               className={`w-full flex items-center justify-between gap-2 py-2 px-2.5 rounded-lg text-sm transition-all duration-150 ${
-                ragEnabled
+                ragEnabled && !outsideSourcesLocked
                   ? "bg-neon-subtle text-neon"
                   : "text-txt-secondary hover:bg-glass-hover hover:text-txt"
               } ${canToggleRag ? "" : "opacity-50 cursor-not-allowed"}`}
@@ -442,19 +513,25 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
                 if (!canToggleRag) return;
                 onToggleRagEnabled?.(!ragEnabled);
               }}
-              title={canToggleRag ? COPY.toolSearchDocsHint : "Available when chatting"}
+              title={
+                outsideSourcesLocked
+                  ? "Off while Tally only is on"
+                  : canToggleRag
+                    ? COPY.toolSearchDocsHint
+                    : "Available when chatting"
+              }
               disabled={!canToggleRag}
               aria-label={COPY.toolSearchDocs}
             >
               <span className="text-[0.78rem] font-medium">{COPY.toolSearchDocs}</span>
               <span
                 className={`relative inline-flex h-4 w-8 rounded-full transition-colors ${
-                  ragEnabled ? "bg-neon" : "bg-void-700"
+                  ragEnabled && !outsideSourcesLocked ? "bg-neon" : "bg-void-700"
                 }`}
               >
                 <span
                   className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform ${
-                    ragEnabled ? "translate-x-4" : "translate-x-0.5"
+                    ragEnabled && !outsideSourcesLocked ? "translate-x-4" : "translate-x-0.5"
                   }`}
                 />
               </span>
@@ -464,7 +541,7 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
           <div className={`w-full rounded-lg ${canToggleWeb ? "" : "opacity-50 cursor-not-allowed"}`}>
             <button
               className={`w-full flex items-center justify-between gap-2 py-2 px-2.5 rounded-lg text-sm transition-all duration-150 ${
-                webEnabled
+                webEnabled && !outsideSourcesLocked
                   ? "bg-neon-subtle text-neon"
                   : "text-txt-secondary hover:bg-glass-hover hover:text-txt"
               } ${canToggleWeb ? "" : "opacity-50 cursor-not-allowed"}`}
@@ -472,19 +549,25 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
                 if (!canToggleWeb) return;
                 onToggleWebEnabled?.(!webEnabled);
               }}
-              title={canToggleWeb ? COPY.toolSearchWebHint : "Available when chatting"}
+              title={
+                outsideSourcesLocked
+                  ? "Off while Tally only is on"
+                  : canToggleWeb
+                    ? COPY.toolSearchWebHint
+                    : "Available when chatting"
+              }
               disabled={!canToggleWeb}
               aria-label={COPY.toolSearchWeb}
             >
               <span className="text-[0.78rem] font-medium">{COPY.toolSearchWeb}</span>
               <span
                 className={`relative inline-flex h-4 w-8 rounded-full transition-colors ${
-                  webEnabled ? "bg-neon" : "bg-void-700"
+                  webEnabled && !outsideSourcesLocked ? "bg-neon" : "bg-void-700"
                 }`}
               >
                 <span
                   className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform ${
-                    webEnabled ? "translate-x-4" : "translate-x-0.5"
+                    webEnabled && !outsideSourcesLocked ? "translate-x-4" : "translate-x-0.5"
                   }`}
                 />
               </span>
@@ -493,7 +576,7 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
 
           <button
             className={`w-full flex items-center justify-between gap-2 py-2 px-2.5 rounded-lg text-sm transition-all duration-150 ${
-              fileIndexerEnabled
+              fileIndexerEnabled && !outsideSourcesLocked
                 ? "bg-neon-subtle text-neon"
                 : "text-txt-secondary hover:bg-glass-hover hover:text-txt"
             } ${canToggleFileIndexer ? "" : "opacity-50 cursor-not-allowed"}`}
@@ -501,19 +584,25 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
               if (!canToggleFileIndexer) return;
               onToggleFileIndexerEnabled?.(!fileIndexerEnabled);
             }}
-            title={canToggleFileIndexer ? COPY.toolSearchFilesHint : "Available when chatting"}
+            title={
+              outsideSourcesLocked
+                ? "Off while Tally only is on"
+                : canToggleFileIndexer
+                  ? COPY.toolSearchFilesHint
+                  : "Available when chatting"
+            }
             disabled={!canToggleFileIndexer}
             aria-label={COPY.toolSearchFiles}
           >
             <span className="text-[0.78rem] font-medium">{COPY.toolSearchFiles}</span>
             <span
               className={`relative inline-flex h-4 w-8 rounded-full transition-colors ${
-                fileIndexerEnabled ? "bg-neon" : "bg-void-700"
+                fileIndexerEnabled && !outsideSourcesLocked ? "bg-neon" : "bg-void-700"
               }`}
             >
               <span
                 className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform ${
-                  fileIndexerEnabled ? "translate-x-4" : "translate-x-0.5"
+                  fileIndexerEnabled && !outsideSourcesLocked ? "translate-x-4" : "translate-x-0.5"
                 }`}
               />
             </span>
@@ -849,6 +938,7 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
     return (
       <div className="h-full flex-1 flex flex-col items-center justify-center relative px-6">
         <ChatDropOverlay active={dragActive} />
+        {booksOpen ? <TallyBooksPanel onClose={() => setBooksOpen(false)} /> : null}
         {/* Animated orb */}
         <div className="welcome-orb" />
 
@@ -917,7 +1007,8 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
             </div>
           )}
 
-          <div className={`input-wrapper glass-strong flex flex-col gap-2 rounded-2xl px-2 py-2 transition-colors duration-150 focus-within:border-neon ${modeChatBorderClass} ${dragActive ? "border-neon shadow-[0_0_24px_rgba(0,212,255,0.2)]" : ""}`}>
+          <div className="flex items-end gap-2">
+          <div className={`input-wrapper glass-strong flex flex-col gap-2 rounded-2xl px-2 py-2 flex-1 min-w-0 transition-colors duration-150 focus-within:border-neon ${modeChatBorderClass} ${dragActive ? "border-neon shadow-[0_0_24px_rgba(0,212,255,0.2)]" : ""}`}>
             {renderVisionAttachment()}
             {renderDirectDocumentAttachments()}
             <div className="flex items-center gap-2">
@@ -973,6 +1064,8 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
             </button>
             </div>
           </div>
+          {renderTallyOnlyButton()}
+          </div>
         </div>
 
         {previewModal && (
@@ -1002,6 +1095,7 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
   return (
     <div className="h-full flex-1 flex flex-col min-h-0 relative">
       <ChatDropOverlay active={dragActive} />
+      {booksOpen ? <TallyBooksPanel onClose={() => setBooksOpen(false)} /> : null}
       <div
         ref={messagesParentRef}
         className="messages-area flex-1 overflow-y-auto px-6 py-4"
@@ -1196,7 +1290,8 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
           </div>
         )}
 
-          <div className={`input-wrapper glass-strong flex flex-col gap-2 rounded-2xl px-2 py-2 max-w-3xl mx-auto transition-all duration-200 shadow-[0_4px_24px_rgba(0,0,0,0.3)] focus-within:border-neon focus-within:shadow-[0_0_24px_rgba(0,212,255,0.15),0_4px_24px_rgba(0,0,0,0.3)] ${modeChatBorderClass} ${dragActive ? "border-neon shadow-[0_0_24px_rgba(0,212,255,0.25),0_4px_24px_rgba(0,0,0,0.3)]" : ""}`}>
+          <div className="flex items-end gap-2 max-w-3xl mx-auto">
+          <div className={`input-wrapper glass-strong flex flex-col gap-2 rounded-2xl px-2 py-2 flex-1 min-w-0 transition-all duration-200 shadow-[0_4px_24px_rgba(0,0,0,0.3)] focus-within:border-neon focus-within:shadow-[0_0_24px_rgba(0,212,255,0.15),0_4px_24px_rgba(0,0,0,0.3)] ${modeChatBorderClass} ${dragActive ? "border-neon shadow-[0_0_24px_rgba(0,212,255,0.25),0_4px_24px_rgba(0,0,0,0.3)]" : ""}`}>
             {renderVisionAttachment()}
             {renderDirectDocumentAttachments()}
             <div className="flex items-center gap-2">
@@ -1257,7 +1352,9 @@ const ChatWindow: React.FC<ChatWindowProps> = memo(({
             </button>
           )}
           </div>
-        </div>
+          </div>
+          {renderTallyOnlyButton()}
+          </div>
       </div>
 
       {previewModal && (

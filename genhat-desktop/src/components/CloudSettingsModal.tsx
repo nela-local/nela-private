@@ -59,17 +59,18 @@ const CloudSettingsModal: React.FC<CloudSettingsModalProps> = ({
   const openPricingPage = useCloudStore((s) => s.openPricingPage);
   const openBillingPage = useCloudStore((s) => s.openBillingPage);
   const clearError = useCloudStore((s) => s.clearError);
+  const signedIn = Boolean(profile);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !signedIn) return;
     clearError();
-    if (profile) {
-      // Refresh this user's entitlement only — do not auto-confirm payments
-      // here (that belongs on the billing return path).
-      void refreshEntitlement();
-      void refreshProfile();
-    }
-  }, [isOpen, profile, refreshEntitlement, refreshProfile, clearError]);
+    // Refresh this user's entitlement only — do not auto-confirm payments
+    // here (that belongs on the billing return path).
+    // Depend on signed-in state, not the profile object: refreshProfile()
+    // replaces that object and would otherwise loop, disabling Open billing.
+    void refreshEntitlement();
+    void refreshProfile();
+  }, [isOpen, signedIn, refreshEntitlement, refreshProfile, clearError]);
 
   if (!isOpen) return null;
 
@@ -252,7 +253,6 @@ const CloudSettingsModal: React.FC<CloudSettingsModalProps> = ({
                     <button
                       type="button"
                       className="cloud-manage-btn"
-                      disabled={loading}
                       onClick={() => void openBillingPage()}
                     >
                       <CreditCard size={16} />

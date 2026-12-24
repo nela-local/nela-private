@@ -1,0 +1,4 @@
+# Cap parallel rustc/linker jobs so 16-thread machines with 16 GiB RAM never
+# hit systemd-oomd during initial builds alongside an IDE + browser + Wine.
+[build]
+jobs = 6

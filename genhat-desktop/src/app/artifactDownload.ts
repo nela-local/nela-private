@@ -4,13 +4,7 @@
 
 import { save } from "@tauri-apps/plugin-dialog";
 import { Api } from "../api";
-import {
-  exportPresentation,
-  presentationExportBaseName,
-  writePresentationExport,
-  type DeckExportFormat,
-} from "./exportDeck";
-import { documentExportBaseName, htmlToDocxBase64 } from "./htmlToDocx";
+import type { DeckExportFormat } from "./exportDeck";
 import { isPresentationPreviewHtml } from "./presentationPreviewSelect";
 import {
   isLiveTallyDashboardHtml,
@@ -108,6 +102,9 @@ async function downloadPresentationArtifact(
   sourcePath: string,
   html: string
 ): Promise<string | null> {
+  const { presentationExportBaseName, writePresentationExport } = await import(
+    "./exportDeck"
+  );
   const base = presentationExportBaseName(html, sourcePath);
   const targetPath = await save({
     defaultPath: `${base}.pptx`,
@@ -135,6 +132,7 @@ async function downloadPresentationArtifact(
   if (format === "html") {
     await Api.copyFileToPath(sourcePath, finalPath);
   } else if (format === "docx") {
+    const { htmlToDocxBase64 } = await import("./htmlToDocx");
     const base64 = await htmlToDocxBase64(html);
     await Api.saveBinaryFile(finalPath, base64);
   } else {
@@ -204,6 +202,7 @@ async function downloadHtmlDocumentArtifact(
     const picked = extensionOf(targetPath);
     if (picked === "docx" || picked === "doc") {
       const finalPath = ensureExtension(targetPath, "docx");
+      const { htmlToDocxBase64 } = await import("./htmlToDocx");
       const base64 = await htmlToDocxBase64(exportHtml);
       await Api.saveBinaryFile(finalPath, base64);
       return finalPath;
@@ -214,6 +213,9 @@ async function downloadHtmlDocumentArtifact(
     return finalPath;
   }
 
+  const { documentExportBaseName, htmlToDocxBase64 } = await import(
+    "./htmlToDocx"
+  );
   const base = documentExportBaseName(html, sourcePath);
   const targetPath = await save({
     defaultPath: `${base}.html`,
@@ -241,6 +243,7 @@ export async function exportArtifactDeck(
   htmlPath: string,
   format: DeckExportFormat
 ): Promise<string | null> {
+  const { exportPresentation } = await import("./exportDeck");
   return exportPresentation(htmlPath, format);
 }
 
@@ -248,6 +251,9 @@ export async function exportArtifactDocx(
   htmlPath: string,
   options?: DownloadArtifactOptions
 ): Promise<string | null> {
+  const { documentExportBaseName, htmlToDocxBase64 } = await import(
+    "./htmlToDocx"
+  );
   let html = await Api.readFileText(htmlPath);
   let defaultBase: string;
   if (isLiveTallyDashboardHtml(html)) {
@@ -268,10 +274,11 @@ export async function exportArtifactDocx(
       toDate: materialized.snapshot.toDate,
       titleFallback: `${materialized.title}-snapshot`,
     });
+  } else if (isPresentationPreviewHtml(html)) {
+    const { presentationExportBaseName } = await import("./exportDeck");
+    defaultBase = presentationExportBaseName(html, htmlPath);
   } else {
-    defaultBase = isPresentationPreviewHtml(html)
-      ? presentationExportBaseName(html, htmlPath)
-      : documentExportBaseName(html, htmlPath);
+    defaultBase = documentExportBaseName(html, htmlPath);
   }
   const targetPath = await save({
     defaultPath: `${defaultBase}.docx`,
@@ -297,9 +304,32 @@ export function wantsWordDocument(text: string): boolean {
  * Convert a saved HTML artifact into a sibling .docx in the artifacts folder
  * (no save dialog). Used when the user asked for Word and the model emitted HTML.
  */
+/**
+ * Convert a saved HTML deck into a sibling .pptx in the artifacts folder
+ * (no save dialog). The preview stays HTML; this file is the shareable deck.
+ */
+export async function materializeHtmlAsPptxArtifact(
+  htmlPath: string
+): Promise<string> {
+  const { presentationExportBaseName, writePresentationExport } = await import(
+    "./exportDeck"
+  );
+  const html = await Api.readFileText(htmlPath);
+  const base = presentationExportBaseName(html, htmlPath);
+  const stamp = Date.now().toString(36);
+  const dir = htmlPath.replace(/[/\\][^/\\]+$/, "");
+  const sep = htmlPath.includes("\\") ? "\\" : "/";
+  const dest = `${dir}${sep}${base}-${stamp}.pptx`;
+  await writePresentationExport(htmlPath, dest, "pptx");
+  return dest;
+}
+
 export async function materializeHtmlAsDocxArtifact(
   htmlPath: string
 ): Promise<string> {
+  const { documentExportBaseName, htmlToDocxBase64 } = await import(
+    "./htmlToDocx"
+  );
   const html = await Api.readFileText(htmlPath);
   const base = documentExportBaseName(html, htmlPath);
   const stamp = Date.now().toString(36);

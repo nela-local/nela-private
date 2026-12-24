@@ -63,6 +63,7 @@ export const ARTIFACT_CREATING_TOOLS = new Set([
   "run_xlsx_python",
   "generate_spreadsheet",
   "generate_presentation",
+  "edit_presentation",
   "generate_html",
   "tally_live_dashboard",
   "tally_export_excel",

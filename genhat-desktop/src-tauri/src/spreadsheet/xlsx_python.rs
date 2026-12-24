@@ -80,6 +80,35 @@ pub struct XlsxPythonResult {
     pub recalculated: bool,
 }
 
+fn is_ident_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'_'
+}
+
+/// Match `pat` on identifier boundaries so banned modules like `pty` or `socket`
+/// never false-positive on ordinary words like `empty`, `is_empty`, or `websocket_id`.
+fn contains_banned_pattern(haystack_lower: &str, pat_lower: &str) -> bool {
+    if pat_lower.is_empty() {
+        return false;
+    }
+    let bytes = haystack_lower.as_bytes();
+    let pbytes = pat_lower.as_bytes();
+    if pbytes.len() > bytes.len() {
+        return false;
+    }
+    let mut start = 0;
+    while let Some(rel) = haystack_lower[start..].find(pat_lower) {
+        let idx = start + rel;
+        let end = idx + pbytes.len();
+        let prev_ident = idx > 0 && is_ident_byte(bytes[idx - 1]);
+        let next_ident = end < bytes.len() && is_ident_byte(bytes[end]);
+        if !prev_ident && !next_ident {
+            return true;
+        }
+        start = idx + 1;
+    }
+    false
+}
+
 /// Reject obviously dangerous source before spawning Python.
 pub fn preflight_xlsx_python_code(code: &str) -> Result<(), String> {
     if code.trim().is_empty() {
@@ -94,7 +123,7 @@ pub fn preflight_xlsx_python_code(code: &str) -> Result<(), String> {
 
     let lower = code.to_ascii_lowercase();
     for pat in BANNED_PATTERNS {
-        if lower.contains(&pat.to_ascii_lowercase()) {
+        if contains_banned_pattern(&lower, &pat.to_ascii_lowercase()) {
             return Err(format!(
                 "code contains banned pattern `{pat}`. Use openpyxl/pandas only; no network or shell."
             ));
@@ -561,6 +590,24 @@ mod tests {
     fn preflight_rejects_socket_import() {
         let err = preflight_xlsx_python_code("import socket\n").unwrap_err();
         assert!(err.to_lowercase().contains("socket") || err.contains("not allowed"));
+    }
+
+    #[test]
+    fn preflight_rejects_pty_but_allows_empty_identifier() {
+        let err = preflight_xlsx_python_code("import pty\npty.spawn('/bin/sh')\n").unwrap_err();
+        assert!(err.to_lowercase().contains("pty") || err.contains("not allowed"));
+
+        assert!(preflight_xlsx_python_code(
+            r#"
+from openpyxl import Workbook
+import os
+is_empty = True
+note = "rows are empty"
+wb = Workbook()
+wb.save(os.environ["NELA_XLSX_OUT"])
+"#
+        )
+        .is_ok());
     }
 
     #[test]

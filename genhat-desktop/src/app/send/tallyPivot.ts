@@ -20,6 +20,8 @@ export type CrosstabResult = {
 const ALLOWED_FIELDS: Record<string, ReadonlySet<string>> = {
   daybook: new Set(["date", "month", "voucherType", "party", "amount"]),
   trial_balance: new Set(["name", "debit", "credit", "net"]),
+  balance_sheet: new Set(["name", "amount"]),
+  profit_and_loss: new Set(["name", "amount"]),
   outstanding: new Set(["side", "name", "parent", "balance"]),
   ledgers: new Set(["name", "parent", "closingBalance"]),
 };
@@ -62,6 +64,9 @@ export function defaultPivotForReport(report: string): PivotSpec | null {
       };
     case "trial_balance":
       return { rows: "name", values: "net", aggregation: "sum" };
+    case "balance_sheet":
+    case "profit_and_loss":
+      return { rows: "name", values: "amount", aggregation: "sum" };
     case "outstanding":
       return {
         rows: "name",

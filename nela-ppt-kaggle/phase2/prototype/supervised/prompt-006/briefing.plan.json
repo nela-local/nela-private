@@ -1,0 +1,1 @@
+{"theme":"corporate_light","density":"compact","slides":[{"layout":"title","variant":"hero","kicker":"audience","content_ids":["deck_title","summary"]},{"layout":"table","table":"algorithms","footnote":"algo_note","content_ids":["algo_title"]},{"layout":"process","variant":"vertical","content_ids":["arch_title","a1","a2","a3"]}]}

@@ -38,6 +38,10 @@ pub struct TallyStatus {
     pub port: Option<u16>,
     pub company: Option<String>,
     pub last_error: Option<String>,
+    /// Tally is already running, but port 9000 is closed until it restarts
+    /// with `Client Server=Both`.
+    #[serde(default)]
+    pub needs_restart: bool,
 }
 
 pub fn set_app_data_dir(dir: PathBuf) {
@@ -95,5 +99,6 @@ pub fn disconnect() -> Result<TallyStatus, String> {
         port: Some(cfg.port),
         company: cfg.company,
         last_error: None,
+        needs_restart: false,
     })
 }

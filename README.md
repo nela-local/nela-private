@@ -149,6 +149,15 @@ Workspaces export and import as `.nela` archives, making sharing and backup as s
 
 ---
 
+## DiabeatIT local bridge
+
+`local-bridge/` is a loopback HTTP adapter for apps that should call a model on this computer and nowhere else. It speaks `/v1/chat/completions`, forwards to Ollama (`127.0.0.1:11434`) or a NELA `llama-server`, and ignores cloud privacy flags. Photos are refused unless `NELA_VISION_MODELS` names the model. See [local-bridge/README.md](local-bridge/README.md).
+
+```sh
+node local-bridge/src/server.mjs
+node --test local-bridge/test/server.test.mjs
+```
+
 ## Run from Source
 
 **Prerequisites:** Node.js 24+, npm, Rust stable toolchain.

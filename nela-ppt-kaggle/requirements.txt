@@ -1,0 +1,7 @@
+torch
+transformers
+trl>=0.29
+peft
+datasets
+accelerate
+pyyaml

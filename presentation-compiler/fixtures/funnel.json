@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "funnel",
+  "theme": "creative_studio",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "funnel",
+      "title": "From request to file",
+      "steps": [
+        {
+          "label": "Request"
+        },
+        {
+          "label": "Brief"
+        },
+        {
+          "label": "JSON"
+        },
+        {
+          "label": "PPTX"
+        }
+      ]
+    }
+  ]
+}

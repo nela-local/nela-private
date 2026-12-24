@@ -26,9 +26,12 @@ describe("tally tools gating", () => {
     assert.equal(on.some((t) => t.function.name === "tally_status"), true);
     assert.equal(on.some((t) => t.function.name === "tally_list_ledgers"), true);
     assert.equal(on.some((t) => t.function.name === "tally_trial_balance"), true);
+    assert.equal(on.some((t) => t.function.name === "tally_balance_sheet"), true);
+    assert.equal(on.some((t) => t.function.name === "tally_profit_and_loss"), true);
     assert.equal(on.some((t) => t.function.name === "tally_daybook"), true);
     assert.equal(on.some((t) => t.function.name === "tally_outstanding"), true);
     assert.equal(on.some((t) => t.function.name === "tally_sales"), true);
+    assert.equal(on.some((t) => t.function.name === "tally_sales_projection"), true);
     assert.equal(on.some((t) => t.function.name === "tally_cash_bank"), true);
     assert.equal(on.some((t) => t.function.name === "tally_live_dashboard"), true);
     assert.equal(on.some((t) => t.function.name === "tally_export_excel"), true);

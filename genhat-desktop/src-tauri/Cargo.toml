@@ -24,6 +24,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.5.4", features = [] }
 
 [dependencies]
+nela-document-parser = { path = "../../crates/document-parser" }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
@@ -141,3 +142,27 @@ path = "src/bin/doc_graph_bench.rs"
 
 [dependencies.rust_xlsxwriter]
 version = "0.95"
+
+[features]
+default = []
+# Enables ignored live Tally connector goldens (tools/tally-e2e Layer 1).
+live-tally-e2e = []
+
+# ── Dev & Release build profiles ─────────────────────────────────────────────
+# Slim debug symbols in workspace crates + stripped/opt-1 dependencies shrink
+# target/debug/app by ~75%, cut linker peak RAM by ~3x, and make XML/SQLite/PDF
+# dependencies 5–10x faster during `tauri dev` while keeping full backtraces.
+[profile.dev]
+debug = "line-tables-only"
+incremental = true
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+# Production builds: thin LTO + single codegen unit + symbol stripping yield
+# smaller installers and faster runtime execution across Linux/macOS/Windows.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

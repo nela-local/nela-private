@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "problem_solution",
+  "theme": "healthcare",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "problem_solution",
+      "title": "Fit",
+      "problem": {
+        "heading": "Too much JSON",
+        "points": [
+          "Coordinates in the prompt"
+        ]
+      },
+      "solution": {
+        "heading": "Compiler",
+        "points": [
+          "Semantic layouts only"
+        ]
+      }
+    }
+  ]
+}

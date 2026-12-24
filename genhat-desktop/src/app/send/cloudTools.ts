@@ -288,6 +288,33 @@ export const MCP_PRESENTATION_TOOL: CloudToolDefinition = {
   },
 };
 
+export const MCP_EDIT_PRESENTATION_TOOL: CloudToolDefinition = {
+  type: "function",
+  function: {
+    name: "edit_presentation",
+    description:
+      "Edit an existing NELA slide deck without rebuilding it. Pass the html path from the last generate_presentation result and a short list of ops. " +
+      "Slide numbers are 1-based. Ops: set_text (slide, find, replace), replace_slide (slide, html), insert_slide (after, html or title+bullets; after 0 inserts at the start), delete_slide (slide), move_slide (from, to). " +
+      "The host keeps every other slide, updates the preview, and writes a .pptx you can share. Do not call generate_presentation again for a follow-up edit.",
+    parameters: {
+      type: "object",
+      properties: {
+        path: {
+          type: "string",
+          description: "Absolute path of the current deck .html from the previous tool result.",
+        },
+        ops: {
+          type: "array",
+          description: "Ordered slide edits. Only the slides named here change.",
+          items: { type: "object" },
+        },
+      },
+      required: ["path", "ops"],
+      additionalProperties: true,
+    },
+  },
+};
+
 export const MCP_HTML_TOOL: CloudToolDefinition = {
   type: "function",
   function: {
@@ -509,6 +536,7 @@ export const MCP_CLOUD_TOOLS: CloudToolDefinition[] = [
   MCP_XLSX_PYTHON_TOOL,
   MCP_SPREADSHEET_TOOL,
   MCP_PRESENTATION_TOOL,
+  MCP_EDIT_PRESENTATION_TOOL,
   MCP_HTML_TOOL,
 ];
 
@@ -804,6 +832,44 @@ export const TALLY_TRIAL_BALANCE_TOOL: CloudToolDefinition = {
   },
 };
 
+export const TALLY_BALANCE_SHEET_TOOL: CloudToolDefinition = {
+  type: "function",
+  function: {
+    name: "tally_balance_sheet",
+    description:
+      "Export the Balance Sheet from Tally (read-only). Use when the user asks for the balance sheet, assets, liabilities, or what the business owns and owes. Optional from_date / to_date. User must approve. Never invent figures.",
+    parameters: {
+      type: "object",
+      properties: {
+        from_date: { type: "string", description: "Period start (e.g. 1-Apr-2026)." },
+        to_date: { type: "string", description: "Period end." },
+        max_rows: { type: "integer", description: "Max rows (1–200)." },
+        purpose: { type: "string" },
+      },
+      required: [],
+    },
+  },
+};
+
+export const TALLY_PROFIT_AND_LOSS_TOOL: CloudToolDefinition = {
+  type: "function",
+  function: {
+    name: "tally_profit_and_loss",
+    description:
+      "Export Profit and Loss from Tally (read-only). Use when the user asks if the business is profitable, about profit, loss, or P&L — even if they do not say Tally. Optional from_date / to_date. User must approve. Never invent figures.",
+    parameters: {
+      type: "object",
+      properties: {
+        from_date: { type: "string", description: "Period start (e.g. 1-Apr-2026)." },
+        to_date: { type: "string", description: "Period end." },
+        max_rows: { type: "integer", description: "Max rows (1–200)." },
+        purpose: { type: "string" },
+      },
+      required: [],
+    },
+  },
+};
+
 export const TALLY_DAYBOOK_TOOL: CloudToolDefinition = {
   type: "function",
   function: {
@@ -852,7 +918,8 @@ export const TALLY_SALES_TOOL: CloudToolDefinition = {
   function: {
     name: "tally_sales",
     description:
-      "Export Sales vouchers from Tally (read-only) for a date range, with by-day and by-party totals. User must approve. Prefer tally_live_dashboard with focus=sales for charts.",
+      "Export Sales vouchers from Tally (read-only) for a date range. Summary includes complete by-day, by-month, and by-party totals plus export vs domestic splits from Sales / Sales - Export ledgers. Voucher rows may be capped; summary totals cover the full filtered period. User must approve. Prefer tally_live_dashboard with focus=sales for charts. " +
+      "For a standard future-year forecast, call tally_sales_projection. If the question is a slice this summary can support, use these complete totals in later analysis.",
     parameters: {
       type: "object",
       properties: {
@@ -862,6 +929,37 @@ export const TALLY_SALES_TOOL: CloudToolDefinition = {
         purpose: { type: "string" },
       },
       required: [],
+    },
+  },
+};
+
+export const TALLY_SALES_PROJECTION_TOOL: CloudToolDefinition = {
+  type: "function",
+  function: {
+    name: "tally_sales_projection",
+    description:
+      "Project future sales from past Tally sales (read-only). Use for projection, forecast, outlook, expectation, or future-year sales questions, including “what is my projection into 2027” and “international/export sales for 2027”. " +
+      "Call with target_year. For international, export, overseas, or foreign sales, set segment=export. For domestic sales, set segment=domestic. Otherwise omit segment or use all. " +
+      "The host reads the full sales history, splits Sales - Export invoices, and returns projected figures plus a required disclaimer. Repeat that disclaimer in the answer. Never invent projected numbers. " +
+      "If this tool cannot express the requested slice, call other Tally tools for the missing history and analyze those complete summary figures. Do not stop at “not possible” while the books still have the underlying data.",
+    parameters: {
+      type: "object",
+      properties: {
+        target_year: {
+          type: "integer",
+          description:
+            "Calendar year to project, e.g. 2027. Read this from the user's question.",
+        },
+        from_date: { type: "string", description: "Optional history start." },
+        to_date: { type: "string", description: "Optional history end." },
+        segment: {
+          type: "string",
+          description:
+            "all | export | domestic. Use export for international, overseas, or foreign sales.",
+        },
+        purpose: { type: "string" },
+      },
+      required: ["target_year"],
     },
   },
 };
@@ -935,11 +1033,18 @@ export const TALLY_EXPORT_EXCEL_TOOL: CloudToolDefinition = {
       properties: {
         report: {
           type: "string",
-          enum: ["daybook", "trial_balance", "outstanding", "ledgers"],
+          enum: [
+            "daybook",
+            "trial_balance",
+            "balance_sheet",
+            "profit_and_loss",
+            "outstanding",
+            "ledgers",
+          ],
           description: "Which Tally report to export.",
         },
-        from_date: { type: "string", description: "Period start for daybook/trial_balance." },
-        to_date: { type: "string", description: "Period end for daybook/trial_balance." },
+        from_date: { type: "string", description: "Period start for daybook/trial_balance/balance_sheet/profit_and_loss." },
+        to_date: { type: "string", description: "Period end for daybook/trial_balance/balance_sheet/profit_and_loss." },
         voucher_type: {
           type: "string",
           description: "Optional day-book voucher filter (Sales, Purchase, …).",
@@ -974,6 +1079,7 @@ export const TALLY_EXPORT_EXCEL_TOOL: CloudToolDefinition = {
             "Required when match_template is true. Map each example header to a Tally field. " +
             "daybook: date,month,voucherType,party,amount,narration; " +
             "trial_balance: name,debit,credit,net,parent; " +
+            "balance_sheet / profit_and_loss: name,amount,subAmount; " +
             "outstanding: side,name,parent,balance; " +
             "ledgers: name,parent,closingBalance. " +
             'Example: {"Party Name":"party","Amt":"amount"}. No automatic synonym matching.',
@@ -984,7 +1090,8 @@ export const TALLY_EXPORT_EXCEL_TOOL: CloudToolDefinition = {
           description:
             "Optional crosstab. Omit for defaults (skipped when matching a template unless you pass pivot). " +
             "Fields depend on report: daybook(date,month,voucherType,party,amount); " +
-            "trial_balance(name,debit,credit,net); outstanding(side,name,parent,balance); " +
+            "trial_balance(name,debit,credit,net); balance_sheet/profit_and_loss(name,amount); " +
+            "outstanding(side,name,parent,balance); " +
             "ledgers(name,parent,closingBalance).",
           properties: {
             rows: { type: "string" },
@@ -1056,9 +1163,12 @@ export function buildCloudChatTools(options?: {
       TALLY_STATUS_TOOL,
       TALLY_LIST_LEDGERS_TOOL,
       TALLY_TRIAL_BALANCE_TOOL,
+      TALLY_BALANCE_SHEET_TOOL,
+      TALLY_PROFIT_AND_LOSS_TOOL,
       TALLY_DAYBOOK_TOOL,
       TALLY_OUTSTANDING_TOOL,
       TALLY_SALES_TOOL,
+      TALLY_SALES_PROJECTION_TOOL,
       TALLY_CASH_BANK_TOOL,
       TALLY_LIVE_DASHBOARD_TOOL,
       TALLY_EXPORT_EXCEL_TOOL

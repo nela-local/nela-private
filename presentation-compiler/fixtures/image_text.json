@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Image and text",
+  "aspect_ratio": "16:9",
+  "theme": "editorial",
+  "assets": [{ "id": "pixel", "type": "image", "path": "assets/pixel.png", "alt": "Pixel" }],
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "image_text",
+      "variant": "image_left",
+      "title": "A referenced image",
+      "asset_id": "pixel",
+      "fit": "contain",
+      "body": "The model names an asset id. The compiler resolves the file."
+    }
+  ]
+}

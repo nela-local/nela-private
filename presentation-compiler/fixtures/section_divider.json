@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "section_divider",
+  "theme": "editorial",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "section",
+      "kicker": "02",
+      "title": "Methods",
+      "subtitle": "What the study actually measured."
+    }
+  ]
+}

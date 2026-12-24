@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "scenario": "msme-trading-gst",
+  "scale": "medium",
+  "company": "NELA Seed Co",
+  "stats": {
+    "n_groups": 3,
+    "n_ledgers": 76,
+    "n_vouchers": 720,
+    "by_type": {
+      "Purchase": 197,
+      "Payment": 107,
+      "Journal": 29,
+      "Receipt": 107,
+      "Sales": 246,
+      "Contra": 22,
+      "Debit Note": 7,
+      "Credit Note": 5
+    }
+  },
+  "daybook_vouchers": 720
+}

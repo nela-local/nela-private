@@ -1,0 +1,114 @@
+name: msme-nela-stress
+company: NELA Seed Co
+description: >-
+  High-volume India MSME books for NELA connector stress tests.
+  Domestic (CGST+SGST) and international (IGST) parties, realistic AR/AP
+  chains. Dates constrained to days accepted by TallyPrime Edit Log EDU
+  (day 1–2 of each month) from Apr 2026 through Nov 2026.
+gst: true
+bill_wise: true
+fy_start: "2026-04-01"
+fy_end: "2026-11-10"
+# Edit Log EDU quirk observed 2026-11-10: only day-of-month 1 and 2 import cleanly.
+allowed_days_of_month: [1, 2]
+voucher_number_prefix: BW
+scales:
+  insane:
+    n_debtors_domestic: 120
+    n_debtors_international: 80
+    n_creditors_domestic: 70
+    n_creditors_international: 50
+    n_direct_debtors: 60
+    n_direct_creditors: 45
+    vouchers_per_allowed_day: 350
+    unicode_names: true
+    long_narration: true
+    intl_share: 0.35
+  arap:
+    # Focused bill-wise AR/AP fill for Outstandings / Bills Receivable|Payable.
+    n_debtors_domestic: 40
+    n_debtors_international: 25
+    n_creditors_domestic: 30
+    n_creditors_international: 20
+    n_direct_debtors: 80
+    n_direct_creditors: 60
+    vouchers_per_allowed_day: 200
+    unicode_names: true
+    long_narration: false
+    intl_share: 0.35
+groups:
+  - name: West Zone Debtors
+    parent: Sundry Debtors
+  - name: East Zone Debtors
+    parent: Sundry Debtors
+  - name: Overseas Debtors
+    parent: Sundry Debtors
+  - name: Local Creditors
+    parent: Sundry Creditors
+  - name: Overseas Creditors
+    parent: Sundry Creditors
+income_expense_ledgers:
+  - name: Sales
+    parent: Sales Accounts
+  - name: Sales - Export
+    parent: Sales Accounts
+  - name: Purchase
+    parent: Purchase Accounts
+  - name: Purchase - Import
+    parent: Purchase Accounts
+  - name: Freight Inward
+    parent: Direct Expenses
+  - name: Freight Outward
+    parent: Indirect Expenses
+  - name: Round Off
+    parent: Indirect Expenses
+  - name: Discount Allowed
+    parent: Indirect Expenses
+  - name: Discount Received
+    parent: Indirect Incomes
+cash_bank_ledgers:
+  - name: Cash
+    parent: Cash-in-Hand
+  - name: HDFC Bank
+    parent: Bank Accounts
+  - name: ICICI Bank
+    parent: Bank Accounts
+  - name: SBI EEFC
+    parent: Bank Accounts
+gst_ledgers:
+  - name: CGST
+    parent: Duties & Taxes
+  - name: SGST
+    parent: Duties & Taxes
+  - name: IGST
+    parent: Duties & Taxes
+voucher_mix:
+  Sales: 0.32
+  Purchase: 0.22
+  Receipt: 0.18
+  Payment: 0.16
+  Contra: 0.03
+  Journal: 0.04
+  Credit Note: 0.025
+  Debit Note: 0.025
+amount:
+  min: 800
+  max: 350000
+  gst_rate: 0.18
+international_names:
+  - "Global"
+  - "Pacific"
+  - "Euro"
+  - "Orient"
+  - "Atlantic"
+  - "Nordic"
+  - "Gulf"
+  - "ASEAN"
+international_suffixes:
+  - "LLC"
+  - "Ltd"
+  - "GmbH"
+  - "Pte Ltd"
+  - "Inc"
+  - "SA"
+  - "BV"

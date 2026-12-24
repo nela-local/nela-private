@@ -133,18 +133,41 @@ export function isUpdateSnoozed(): boolean {
   }
 }
 
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === "AbortError") ||
+    (err instanceof Error &&
+      (err.name === "AbortError" || /fetch is aborted/i.test(err.message)))
+  );
+}
+
+async function fetchReleasesOnce(url: string, signal?: AbortSignal): Promise<ReleasesData> {
+  const res = await fetch(url, {
+    signal,
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`releases ${res.status}`);
+  return (await res.json()) as ReleasesData;
+}
+
 async function fetchReleasesFrom(base: string): Promise<ReleasesData> {
+  // Query param instead of cache:"no-store". WebKitGTK (tauri dev on Linux)
+  // aborts those fetches with "Fetch is aborted".
+  const url = `${base}/api/releases?t=${Date.now()}`;
   const ctrl = new AbortController();
+  const started = Date.now();
   const t = setTimeout(() => ctrl.abort(), 12_000);
   try {
-    const res = await fetch(`${base}/api/releases`, {
-      signal: ctrl.signal,
-      headers: { Accept: "application/json" },
-      // Avoid stale CDN/browser cache — homepage update check must see new releases.
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`releases ${res.status}`);
-    return (await res.json()) as ReleasesData;
+    return await fetchReleasesOnce(url, ctrl.signal);
+  } catch (err) {
+    // Immediate abort is the WebKit bug, not our 12s timeout.
+    if (!isAbortError(err) || Date.now() - started > 8_000) throw err;
+    return await Promise.race([
+      fetchReleasesOnce(url),
+      new Promise<ReleasesData>((_, reject) => {
+        setTimeout(() => reject(new Error("Update check timed out")), 12_000);
+      }),
+    ]);
   } finally {
     clearTimeout(t);
   }

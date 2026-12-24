@@ -1,0 +1,15 @@
+Choose a slide plan. Reply with one JSON object and no other text.
+Use only ids from the catalog. Do not write the sentences yourself.
+The object has theme, density, and slides.
+theme is corporate_light or academic. density is compact or balanced.
+Each slide has layout and content_ids.
+Allowed layouts are title, table, process, and stat.
+A title slide may set variant to hero or editorial, and kicker to an id.
+A process slide sets variant to vertical.
+A table slide sets table to a table name and may set footnote to an id.
+A stat slide uses a content id that has a value.
+Do not use a hub diagram.
+
+Purpose: Explain attention, tokens, and why context length matters
+Catalog:
+{"content":{"deck_title":{"heading":"Transformers: Attention, Tokens, and Why Context Length Matters"},"summary":{"text":"Attention lets every token access every other token, which makes transformers powerful for long-context understanding but causes memory and compute to grow quickly with context length, defining the central trade-off of modern sequence modeling."},"audience":{"heading":"Operators"},"att_title":{"heading":"Attention: All-Pairs Token Interactions"},"att1":{"text":"Attention computes pairwise interactions between all tokens in the sequence."},"att2":{"text":"Every token can directly influence every other token in a single forward pass, giving the model a rich memory surface over previous tokens."},"att3":{"text":"For each layer and each attention head, a matrix of attention weights must be stored, with one entry per token pair."},"att4":{"text":"This all-pairs structure is what makes attention powerful, and it is also what makes scaling to long sequences expensive."},"cost_title":{"heading":"The Cost of Attention: Quadratic Growth and the KV Cache"},"kv_stat":{"heading":"KV cache","value":"3TB","text":"Reference point: attention KV states have a 3TB memory footprint for a 500B model with batch size 512 and context length 2048 (Pope et al., 2023)."},"win_title":{"heading":"Context Window: Definition and Real-World Scale"},"win4":{"text":"Rule of thumb: 100k tokens is approximately 75,000 words, though this depends on the tokenizer."},"close_title":{"heading":"Key Takeaways: The Context Trade-Off"},"t1":{"text":"Attention's all-pairs structure is simultaneously its power and its cost."},"t2":{"text":"Context length drives both computation and memory at training and serving time."},"t3":{"text":"Larger context windows enable processing longer inputs and incorporating more information into each output."},"t4":{"text":"The central trade-off: long-context capability versus memory and compute that grow quickly with sequence length."}},"tables":{"windows":{"columns":["Reference","Context"],"rows":[["Llama-2 variants","4k tokens"],["GPT-4 turbo","128k"],["Claude 2.1","200k"],["100k tokens","approximately 75,000 words"]]}}}

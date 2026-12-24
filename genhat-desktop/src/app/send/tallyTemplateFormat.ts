@@ -6,12 +6,16 @@
 export type TallyExportReport =
   | "daybook"
   | "trial_balance"
+  | "balance_sheet"
+  | "profit_and_loss"
   | "outstanding"
   | "ledgers";
 
 const REPORT_FIELDS: Record<TallyExportReport, readonly string[]> = {
   daybook: ["date", "month", "voucherType", "party", "amount", "narration"],
   trial_balance: ["name", "debit", "credit", "net", "parent"],
+  balance_sheet: ["name", "amount", "subAmount"],
+  profit_and_loss: ["name", "amount", "subAmount"],
   outstanding: ["side", "name", "parent", "balance"],
   ledgers: ["name", "parent", "closingBalance"],
 };

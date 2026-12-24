@@ -52,7 +52,7 @@ import { useTelegramConnectPromptStore } from "../../stores/telegramConnectPromp
 import { looksLikeDriveRequest } from "./driveConnectIntent";
 import { looksLikeTallyRequest } from "./tallyConnectIntent";
 import { useDriveStore } from "../../stores/driveStore";
-import { useTallyStore } from "../../stores/tallyStore";
+import { isTallyBooksOnlyActive, useTallyStore } from "../../stores/tallyStore";
 import { useDriveConnectPromptStore } from "../../stores/driveConnectPromptStore";
 import { useChatModeStore } from "../../stores/chatModeStore";
 import { useSessionStore } from "../../stores/sessionStore";
@@ -87,13 +87,17 @@ export async function handleSendTextChat(
   const explicitAttachments =
     hasExplicitAttachments(newMsg) ||
     session.messages.some((m) => hasExplicitAttachments(m));
-  const fileSearchEnabled = fileSearchEnabledForTurn({
-    fileIndexerEnabled: ctx.fileIndexerEnabled,
-    slashFileSearch,
-    explicitAttachments,
-  });
+  const booksOnly = isTallyBooksOnlyActive();
+  const webForTurn = booksOnly ? false : effectiveWebEnabled;
+  const fileSearchEnabled = booksOnly
+    ? false
+    : fileSearchEnabledForTurn({
+        fileIndexerEnabled: ctx.fileIndexerEnabled,
+        slashFileSearch,
+        explicitAttachments,
+      });
 
-  if (looksLikeEmailRequest(text)) {
+  if (!booksOnly && looksLikeEmailRequest(text)) {
     void useGmailStore
       .getState()
       .refresh()
@@ -105,7 +109,7 @@ export async function handleSendTextChat(
       });
   }
 
-  if (looksLikeTelegramRequest(text)) {
+  if (!booksOnly && looksLikeTelegramRequest(text)) {
     void useTelegramStore
       .getState()
       .refresh()
@@ -117,7 +121,7 @@ export async function handleSendTextChat(
       });
   }
 
-  if (looksLikeDriveRequest(text)) {
+  if (!booksOnly && looksLikeDriveRequest(text)) {
     void useDriveStore
       .getState()
       .refresh()
@@ -773,12 +777,20 @@ export async function handleSendTextChat(
   // Tool loop when web, knowledge-base, connector intents, and/or auto-artifact
   // chart prep is needed. Gmail/Telegram/Drive tools only exist in this loop —
   // without it the model invents “I don’t have Gmail access”.
-  const emailIntent = looksLikeEmailRequest(text);
-  const telegramIntent = looksLikeTelegramRequest(text);
-  const driveIntent = looksLikeDriveRequest(text);
-  const tallyIntent = looksLikeTallyRequest(text);
-  let connectorToolsNeeded = false;
-  if (emailIntent || telegramIntent || driveIntent || tallyIntent) {
+  const emailIntent = booksOnly ? false : looksLikeEmailRequest(text);
+  const telegramIntent = booksOnly ? false : looksLikeTelegramRequest(text);
+  const driveIntent = booksOnly ? false : looksLikeDriveRequest(text);
+  let tallyAddon = booksOnly;
+  try {
+    const { hasTallyConnectorAccess } = await import("../tallyAccess");
+    tallyAddon = booksOnly || hasTallyConnectorAccess();
+  } catch {
+    tallyAddon = booksOnly;
+  }
+  // When the Tally add-on is active, always give the model Tally tools (or the
+  // connect instruction). The LLM decides whether a question is about the books.
+  let connectorToolsNeeded = booksOnly || tallyAddon;
+  if (!booksOnly && (emailIntent || telegramIntent || driveIntent)) {
     try {
       if (emailIntent && (await Api.gmailStatus()).connected) {
         connectorToolsNeeded = true;
@@ -800,34 +812,24 @@ export async function handleSendTextChat(
     } catch {
       /* ignore */
     }
-    try {
-      if (tallyIntent && (await Api.tallyStatus()).connected) {
-        connectorToolsNeeded = true;
-      }
-    } catch {
-      /* ignore */
-    }
   }
   const useToolLoop =
-    effectiveWebEnabled ||
+    webForTurn ||
     fileSearchEnabled ||
     autoArtifacts ||
     connectorToolsNeeded;
   if (useToolLoop) {
     useChatModeStore.getState().clearLiveToolSteps();
-    if (fileSearchEnabled && !effectiveWebEnabled && !connectorToolsNeeded) {
+    if (fileSearchEnabled && !webForTurn && !connectorToolsNeeded) {
       useChatModeStore.getState().pushLiveToolStep("Ready to search your files…");
     }
     if (connectorToolsNeeded && emailIntent) {
       useChatModeStore.getState().pushLiveToolStep("Using Gmail…");
     }
-    if (connectorToolsNeeded && tallyIntent) {
-      useChatModeStore.getState().pushLiveToolStep("Using Tally…");
-    }
     runCloudAwareToolLoop({
       messages: sendMessages,
       webDepth: "full",
-      webEnabled: effectiveWebEnabled,
+      webEnabled: webForTurn,
       fileSearchEnabled,
       computerUseEnabled: useComputerUseStore.getState().enabled,
       // Always expose artifact MCP tools in cloud chat (run_xlsx_python, generate_*, …).

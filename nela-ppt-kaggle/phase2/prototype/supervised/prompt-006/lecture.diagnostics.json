@@ -1,0 +1,44 @@
+{
+  "schema_valid": true,
+  "compile_success": true,
+  "slide_count": 3,
+  "element_count": 30,
+  "out_of_bounds_elements": 0,
+  "text_overflow_count": 0,
+  "unintended_overlap_count": 0,
+  "missing_assets": 0,
+  "rasterized_slide_count": 0,
+  "min_font_size": 12,
+  "average_font_size": 17.9,
+  "auto_layout_corrections": 3,
+  "warnings": [
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[1]",
+      "message": "heading font reduced from 16pt to 12pt",
+      "severity": "info"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[1]",
+      "message": "heading font reduced from 16pt to 15pt",
+      "severity": "info"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[1]",
+      "message": "heading font reduced from 16pt to 12pt",
+      "severity": "info"
+    }
+  ],
+  "errors": [],
+  "repairs": [],
+  "unsupported": [],
+  "timing_ms": {
+    "validation": 2,
+    "layout": 7,
+    "pptx_generation": 74,
+    "total": 85.50863499999997
+  },
+  "pptx_bytes": 81225
+}

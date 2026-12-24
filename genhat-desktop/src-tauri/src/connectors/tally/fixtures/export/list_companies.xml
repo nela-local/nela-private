@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<ENVELOPE>
+ <HEADER>
+  <VERSION>1</VERSION>
+  <STATUS>1</STATUS>
+ </HEADER>
+ <BODY>
+  <DATA>
+   <COLLECTION>
+    <COMPANY>
+     <NAME>NELA Seed Co</NAME>
+    </COMPANY>
+   </COLLECTION>
+
+  </DATA>
+ </BODY>
+</ENVELOPE>

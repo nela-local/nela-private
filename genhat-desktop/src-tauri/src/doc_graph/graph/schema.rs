@@ -111,7 +111,24 @@ impl KnowledgeBase {
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(path, bytes)?;
+        if let Some(parent) = path.parent() {
+            let _ = self.save_stats_cache(parent);
+        }
         Ok(())
+    }
+
+    pub fn save_stats_cache(&self, data_dir: &std::path::Path) -> std::io::Result<()> {
+        let stats_path = data_dir.join("stats.json");
+        if let Ok(json) = serde_json::to_vec(&self.stats()) {
+            std::fs::write(stats_path, json)?;
+        }
+        Ok(())
+    }
+
+    pub fn load_stats_cache(data_dir: &std::path::Path) -> Option<KnowledgeBaseStats> {
+        let stats_path = data_dir.join("stats.json");
+        let bytes = std::fs::read(stats_path).ok()?;
+        serde_json::from_slice(&bytes).ok()
     }
 
     pub fn load_graph(path: &std::path::Path) -> Result<Self, crate::doc_graph::errors::EngineError> {
@@ -131,6 +148,9 @@ impl KnowledgeBase {
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(path, bytes)?;
+        if let Some(parent) = path.parent() {
+            let _ = self.save_stats_cache(parent);
+        }
         Ok(())
     }
 
@@ -141,6 +161,30 @@ impl KnowledgeBase {
         if !path.exists() {
             return Ok(());
         }
+        // `save_graph` already includes `vectors` and `vector_chunk_ids`. Skip
+        // redundant deserialization of `vectors.bin` unless `graph.bin` had no
+        // vectors or `vectors.bin` is strictly newer on disk.
+        if !self.vectors.is_empty() && self.vectors.len() == self.vector_chunk_ids.len() {
+            let graph_mtime = path
+                .parent()
+                .map(|p| p.join("graph.bin"))
+                .and_then(|gp| std::fs::metadata(gp).ok())
+                .and_then(|m| m.modified().ok());
+            let vec_mtime = std::fs::metadata(path).ok().and_then(|m| m.modified().ok());
+            let vectors_strictly_newer = match (graph_mtime, vec_mtime) {
+                (Some(g), Some(v)) => v
+                    .duration_since(g)
+                    .map(|d| d > std::time::Duration::from_secs(2))
+                    .unwrap_or(false),
+                _ => false,
+            };
+            if !vectors_strictly_newer {
+                return Ok(());
+            }
+        }
+        // Release existing vector heap before deserializing replacement vectors to avoid 2x peak RAM.
+        self.vector_chunk_ids = Vec::new();
+        self.vectors = Vec::new();
         let bytes = std::fs::read(path)?;
         let (ids, vectors): (Vec<String>, Vec<Vec<f32>>) = bincode::deserialize(&bytes)
             .map_err(|e| crate::doc_graph::errors::EngineError::Serde(e.to_string()))?;

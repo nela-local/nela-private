@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Introduction to Local AI",
+  "aspect_ratio": "16:9",
+  "theme": "corporate_light",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "title",
+      "variant": "hero",
+      "title": "Local AI",
+      "subtitle": "Intelligence running directly on your device"
+    },
+    {
+      "id": "s2",
+      "layout": "comparison",
+      "variant": "balanced_cards",
+      "title": "Cloud AI vs Local AI",
+      "left": {
+        "heading": "Cloud AI",
+        "points": ["Remote inference", "Requires network connectivity", "Managed infrastructure"]
+      },
+      "right": {
+        "heading": "Local AI",
+        "points": ["On-device inference", "Can operate offline", "Local resource utilization"]
+      },
+      "emphasis": "right"
+    },
+    {
+      "id": "s3",
+      "layout": "process",
+      "variant": "horizontal_steps",
+      "title": "How Local AI Works",
+      "steps": [
+        { "label": "Input", "detail": "User submits a request" },
+        { "label": "Processing", "detail": "Local model performs inference" },
+        { "label": "Output", "detail": "Response returned on device" }
+      ]
+    },
+    {
+      "id": "s4",
+      "layout": "cards",
+      "variant": "three_column",
+      "title": "Key Benefits",
+      "cards": [
+        { "heading": "Privacy", "body": "Processing can remain on the device." },
+        { "heading": "Availability", "body": "Core features can operate without the internet." },
+        { "heading": "Control", "body": "Organizations manage local infrastructure." }
+      ]
+    },
+    {
+      "id": "s5",
+      "layout": "closing",
+      "variant": "takeaway",
+      "title": "The Opportunity",
+      "message": "Smaller models make practical offline intelligence increasingly accessible."
+    }
+  ]
+}

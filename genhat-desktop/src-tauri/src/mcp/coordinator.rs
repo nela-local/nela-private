@@ -61,14 +61,74 @@ impl McpCoordinator {
         let _ = self.progress_tx.send(stage);
     }
 
-    /// Invoke a MCP tool sidecar.
+    /// Invoke an MCP synthesis tool.
     ///
-    /// Sends the `ToolCall` as a JSON-RPC request over stdin, reads the
-    /// `ToolResult` from stdout, and returns it.
-    ///
-    /// Returns an `Err` on sidecar crash, broken pipe, or JSON parse failure.
-    /// The caller is responsible for routing to the unhappy-path fallback (§9).
+    /// Executes structured Excel / Presentation / HTML synthesis directly
+    /// in-process inside `catch_unwind` (preserving crash isolation for §9
+    /// fallback without spawning a 30–600 MB child binary or hashing sidecars
+    /// on disk). Set `NELA_MCP_EXTERNAL_SIDECARS=1` to force legacy stdio
+    /// subprocess execution.
     pub fn invoke(&self, call: ToolCall, app_cache_dir: &std::path::Path) -> Result<ToolResult, String> {
+        let use_external = matches!(
+            std::env::var("NELA_MCP_EXTERNAL_SIDECARS").as_deref(),
+            Ok("1") | Ok("true") | Ok("TRUE")
+        );
+        if !use_external {
+            return self.invoke_in_process(call);
+        }
+        self.invoke_external_sidecar(call, app_cache_dir)
+    }
+
+    fn invoke_in_process(&self, call: ToolCall) -> Result<ToolResult, String> {
+        let tool_name = match &call {
+            ToolCall::Excel(_) => "mcp-server-excel",
+            ToolCall::Presentation(_) => "mcp-server-presentation",
+            ToolCall::Html(_) => "mcp-server-html",
+        };
+
+        self.emit(PipelineStage::WritingCode);
+
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match call {
+            ToolCall::Excel(plan) => {
+                crate::spreadsheet::write_spreadsheet_plan(plan).map(|(path, warning)| ToolResult {
+                    path: path.to_string_lossy().to_string(),
+                    kind: "xlsx".to_string(),
+                    warning,
+                })
+            }
+            ToolCall::Presentation(plan) => {
+                crate::presentation::write_presentation_plan(plan).map(|path| ToolResult {
+                    path: path.to_string_lossy().to_string(),
+                    kind: "html".to_string(),
+                    warning: None,
+                })
+            }
+            ToolCall::Html(plan) => crate::html::write_html_plan(plan).map(|path| ToolResult {
+                path: path.to_string_lossy().to_string(),
+                kind: "html".to_string(),
+                warning: None,
+            }),
+        }));
+
+        let tool_result = match outcome {
+            Ok(Ok(res)) => res,
+            Ok(Err(err)) => return Err(format!("MCP tool '{tool_name}' error: {err}")),
+            Err(_) => return Err(format!("MCP tool '{tool_name}' panicked during synthesis")),
+        };
+
+        self.emit(PipelineStage::LivePreview {
+            path: tool_result.path.clone(),
+        });
+
+        log::info!("MCP '{}' (in-process) → {}", tool_name, tool_result.path);
+        Ok(tool_result)
+    }
+
+    fn invoke_external_sidecar(
+        &self,
+        call: ToolCall,
+        app_cache_dir: &std::path::Path,
+    ) -> Result<ToolResult, String> {
         let (binary_name, method) = match &call {
             ToolCall::Excel(_) => ("mcp-server-excel", "tools/call"),
             ToolCall::Presentation(_) => ("mcp-server-presentation", "tools/call"),

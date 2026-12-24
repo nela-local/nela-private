@@ -1,0 +1,25 @@
+{
+  "schema_valid": true,
+  "compile_success": true,
+  "slide_count": 3,
+  "element_count": 27,
+  "out_of_bounds_elements": 0,
+  "text_overflow_count": 0,
+  "unintended_overlap_count": 0,
+  "missing_assets": 0,
+  "rasterized_slide_count": 0,
+  "min_font_size": 12,
+  "average_font_size": 18.4,
+  "auto_layout_corrections": 0,
+  "warnings": [],
+  "errors": [],
+  "repairs": [],
+  "unsupported": [],
+  "timing_ms": {
+    "validation": 1,
+    "layout": 4,
+    "pptx_generation": 67,
+    "total": 74.77286099999998
+  },
+  "pptx_bytes": 86144
+}

@@ -23,6 +23,8 @@ import {
 } from "./cloudOrLocalStream";
 import { cloudQualityModeForIntelligence } from "../intelligenceModes";
 import { buildCloudChatTools } from "./cloudTools";
+import { isTallyBooksOnlyActive } from "../../stores/tallyStore";
+import { companyFileForPrompt } from "../tallyBooksRead";
 import { groundWebSearchQuery } from "./followUpSearchQuery";
 import { mergeWebSearchResults, runWebSearchToolLoop } from "./webSearchToolLoop";
 import { normalizeWebToolDepth, runWebSearchWithDepth } from "./webSearchDepth";
@@ -34,8 +36,11 @@ import {
   executeTallyLiveDashboard,
   executeTallyOutstanding,
   executeTallySales,
+  executeTallySalesProjection,
   executeTallyCashBank,
   executeTallyTrialBalance,
+  executeTallyBalanceSheet,
+  executeTallyProfitAndLoss,
 } from "./tallyTools";
 import { executeAskFollowUp, type AskFollowUpArgs } from "./askFollowUp";
 import { executeGmailSend } from "./gmailSend";
@@ -68,11 +73,16 @@ import { COPY } from "../copy";
 import { currentQuarter } from "../nelaSystemPrompt";
 import { beginAskFollowUpTurn } from "../../stores/followUpStore";
 import { looksLikeEmailRequest } from "./gmailConnectIntent";
+import { materializeHtmlAsPptxArtifact } from "../artifactDownload";
+import {
+  deckSlideIndexFromHtml,
+  editExistingPresentation,
+} from "./editPresentation";
+import type { DeckOp } from "./deckTransforms";
 import { looksLikeTelegramRequest } from "./telegramConnectIntent";
 import { useGmailConnectPromptStore } from "../../stores/gmailConnectPromptStore";
 import { useTelegramConnectPromptStore } from "../../stores/telegramConnectPromptStore";
 import { looksLikeDriveRequest } from "./driveConnectIntent";
-import { looksLikeTallyRequest } from "./tallyConnectIntent";
 import { useDriveConnectPromptStore } from "../../stores/driveConnectPromptStore";
 import {
   extractQueriesFromFacetDump,
@@ -778,11 +788,27 @@ async function executeToolCall(
           })
         : await Api.generatePresentation(args);
       opts.onArtifact?.(artifact);
+      let slides: { n: number; title: string }[] = [];
+      let pptxPath: string | null = null;
+      let pptxWarning: string | undefined;
+      try {
+        const html = await Api.readFileText(artifact.path);
+        slides = deckSlideIndexFromHtml(html);
+        opts.onToolStatus?.("Writing PowerPoint file…");
+        pptxPath = await materializeHtmlAsPptxArtifact(artifact.path);
+      } catch (err) {
+        pptxWarning = err instanceof Error ? err.message : String(err);
+      }
+      opts.onToolStatus?.(null);
       return {
         content: JSON.stringify({
           ok: true,
           path: artifact.path,
           kind: artifact.kind ?? "html",
+          pptxPath,
+          pptxWarning,
+          slides,
+          note: "Preview is the HTML path. pptxPath is the shareable PowerPoint file. Later edits must use edit_presentation on this path, not a new generate_presentation.",
         }),
         webSearchResult,
         artifact,
@@ -790,6 +816,47 @@ async function executeToolCall(
     } catch (e) {
       return {
         content: `generate_presentation failed: ${e}`,
+        webSearchResult,
+      };
+    }
+  }
+
+  if (name === "edit_presentation") {
+    try {
+      const path = typeof args.path === "string" ? args.path.trim() : "";
+      const ops = Array.isArray(args.ops) ? (args.ops as DeckOp[]) : [];
+      if (!path) {
+        return {
+          content:
+            "edit_presentation needs the deck html path from the last generate_presentation result.",
+          webSearchResult,
+        };
+      }
+      opts.onToolStatus?.("Updating slides…");
+      const edited = await editExistingPresentation({ path, ops });
+      opts.onToolStatus?.(null);
+      const artifact: ArtifactResult = {
+        path: edited.htmlPath,
+        kind: "html",
+        warning: edited.pptxWarning,
+      };
+      opts.onArtifact?.(artifact);
+      return {
+        content: JSON.stringify({
+          ok: true,
+          path: edited.htmlPath,
+          pptxPath: edited.pptxPath,
+          pptxWarning: edited.pptxWarning,
+          changes: edited.changes,
+          slides: edited.slides,
+        }),
+        webSearchResult,
+        artifact,
+      };
+    } catch (e) {
+      opts.onToolStatus?.(null);
+      return {
+        content: `edit_presentation failed: ${e}`,
         webSearchResult,
       };
     }
@@ -1112,6 +1179,22 @@ async function executeToolCall(
     return { content: JSON.stringify(result), webSearchResult };
   }
 
+  if (name === "tally_balance_sheet") {
+    const result = await executeTallyBalanceSheet(args, {
+      signal: opts.signal,
+      onStatus: opts.onToolStatus,
+    });
+    return { content: JSON.stringify(result), webSearchResult };
+  }
+
+  if (name === "tally_profit_and_loss") {
+    const result = await executeTallyProfitAndLoss(args, {
+      signal: opts.signal,
+      onStatus: opts.onToolStatus,
+    });
+    return { content: JSON.stringify(result), webSearchResult };
+  }
+
   if (name === "tally_daybook") {
     const result = await executeTallyDaybook(args, {
       signal: opts.signal,
@@ -1130,6 +1213,14 @@ async function executeToolCall(
 
   if (name === "tally_sales") {
     const result = await executeTallySales(args, {
+      signal: opts.signal,
+      onStatus: opts.onToolStatus,
+    });
+    return { content: JSON.stringify(result), webSearchResult };
+  }
+
+  if (name === "tally_sales_projection") {
+    const result = await executeTallySalesProjection(args, {
       signal: opts.signal,
       onStatus: opts.onToolStatus,
     });
@@ -1230,7 +1321,22 @@ async function executeToolCallsParallel(
   const results = await Promise.all(
     toolCalls.map(async (call) => {
       try {
-        return await executeToolCall(call, opts, null);
+        const executed = await executeToolCall(call, opts, null);
+        try {
+          const { isNelaE2E } = await import("../e2e/nelaE2eFlags");
+          if (isNelaE2E()) {
+            const { e2eRecordTool } = await import("../e2e/nelaE2eToolLog");
+            e2eRecordTool(
+              call.function.name,
+              typeof executed.content === "string"
+                ? executed.content
+                : JSON.stringify(executed.content ?? null)
+            );
+          }
+        } catch {
+          /* E2E logging must never break the tool loop */
+        }
+        return executed;
       } catch (e) {
         if (
           (e instanceof DOMException && e.name === "AbortError") ||
@@ -1241,6 +1347,18 @@ async function executeToolCallsParallel(
         // Keep the cloud loop alive: one broken tool must not dump to local.
         const message = e instanceof Error ? e.message : String(e);
         console.warn(`Tool ${call.function.name} failed:`, e);
+        try {
+          const { isNelaE2E } = await import("../e2e/nelaE2eFlags");
+          if (isNelaE2E()) {
+            const { e2eRecordTool } = await import("../e2e/nelaE2eToolLog");
+            e2eRecordTool(
+              call.function.name,
+              JSON.stringify({ ok: false, error: message })
+            );
+          }
+        } catch {
+          /* ignore */
+        }
         return {
           content: JSON.stringify({
             ok: false,
@@ -1286,12 +1404,18 @@ function summarizeToolRound(toolCalls: CloudToolCall[]): string | null {
         return "Exporting Tally ledgers";
       case "tally_trial_balance":
         return "Exporting trial balance";
+      case "tally_balance_sheet":
+        return "Exporting balance sheet";
+      case "tally_profit_and_loss":
+        return "Exporting profit and loss";
       case "tally_daybook":
         return "Exporting day book";
       case "tally_outstanding":
         return "Exporting outstanding balances";
       case "tally_sales":
         return "Exporting Tally sales";
+      case "tally_sales_projection":
+        return "Projecting sales from Tally history";
       case "tally_cash_bank":
         return "Exporting cash & bank";
       case "tally_live_dashboard":
@@ -1485,34 +1609,39 @@ export async function runCloudNativeToolLoop(
     askFollowUpTurnId: turnId,
   };
 
-  const webEnabled = loopOpts.webEnabled !== false;
-  const fileSearchEnabled = Boolean(loopOpts.fileSearchEnabled);
+  const booksOnly = isTallyBooksOnlyActive();
+  const webEnabled = booksOnly ? false : loopOpts.webEnabled !== false;
+  const fileSearchEnabled = booksOnly ? false : Boolean(loopOpts.fileSearchEnabled);
   const privateMode = isPrivateMode();
   let gmailEnabled = false;
-  try {
-    gmailEnabled = Boolean((await Api.gmailStatus()).connected);
-  } catch {
-    gmailEnabled = false;
-  }
   let telegramEnabled = false;
-  try {
-    telegramEnabled = Boolean((await Api.telegramStatus()).connected);
-  } catch {
-    telegramEnabled = false;
-  }
   let driveEnabled = false;
-  try {
-    driveEnabled = Boolean((await Api.driveStatus()).connected);
-  } catch {
-    driveEnabled = false;
+  if (!booksOnly) {
+    try {
+      gmailEnabled = Boolean((await Api.gmailStatus()).connected);
+    } catch {
+      gmailEnabled = false;
+    }
+    try {
+      telegramEnabled = Boolean((await Api.telegramStatus()).connected);
+    } catch {
+      telegramEnabled = false;
+    }
+    try {
+      driveEnabled = Boolean((await Api.driveStatus()).connected);
+    } catch {
+      driveEnabled = false;
+    }
   }
+  let tallyAddon = false;
   let tallyEnabled = false;
   try {
     const { hasTallyConnectorAccess } = await import("../tallyAccess");
+    tallyAddon = hasTallyConnectorAccess();
     tallyEnabled =
-      hasTallyConnectorAccess() &&
-      Boolean((await Api.tallyStatus()).connected);
+      tallyAddon && Boolean((await Api.tallyStatus()).connected);
   } catch {
+    tallyAddon = false;
     tallyEnabled = false;
   }
   const tools = buildCloudChatTools({
@@ -1527,7 +1656,7 @@ export async function runCloudNativeToolLoop(
     telegramEnabled,
     driveEnabled,
     tallyEnabled,
-    computerUseEnabled: Boolean(loopOpts.computerUseEnabled),
+    computerUseEnabled: booksOnly ? false : Boolean(loopOpts.computerUseEnabled),
   }).filter(
     (t) => !(privateMode && ARTIFACT_CREATING_TOOLS.has(t.function.name))
   );
@@ -1570,6 +1699,7 @@ export async function runCloudNativeToolLoop(
     hasTelegram ||
     hasDrive ||
     hasTally ||
+    tallyAddon ||
     hasRemember ||
     hasComputerUse ||
     hasSpreadsheet ||
@@ -1755,13 +1885,25 @@ export async function runCloudNativeToolLoop(
         );
       }
     }
+    if (booksOnly) {
+      parts.push(
+        "TALLY ONLY is on. Answer using Tally tool results only. " +
+          "Web search, documents, email, Drive, Telegram, and general outside knowledge are disabled. " +
+          "Do not invent balances, voucher counts, or dates. " +
+          "If Tally cannot answer the question, say so plainly instead of filling the gap from the web or memory."
+      );
+    }
     if (hasTally) {
       if (privateMode) {
         parts.push(
           "You can read TallyPrime (localhost XML HTTP, read-only): " +
-            "tally_status; tally_list_ledgers; tally_trial_balance; tally_daybook; tally_outstanding; tally_sales; tally_cash_bank. " +
+            "tally_status; tally_list_ledgers; tally_trial_balance; tally_balance_sheet; tally_profit_and_loss; tally_daybook; tally_outstanding; tally_sales; tally_sales_projection; tally_cash_bank. " +
             "Private mode is text-only — do NOT create Excel/HTML dashboards or file artifacts. " +
             "Answer with text summaries only. Tell the user to switch to Cloud for live dashboards or Excel exports. " +
+            "Infer implicit finance questions: profitable / P&L → tally_profit_and_loss; balance sheet → tally_balance_sheet; projection / forecast / next year sales → tally_sales_projection. " +
+            "You may call several Tally tools, including across multiple rounds, until you have the books data the question needs. If one tool does not fully answer a variant question, call the other tools that can supply the missing history, then analyze those returned figures. " +
+            "Prefer tally_sales_projection for forecasts, with segment=export for international/export sales. If that result does not cover the requested slice, use sales summary byMonth / byMonthExport / byParty or another export, then compute from those complete totals. " +
+            "Do not stop at “not possible” while Tally still has the underlying data. Do not treat a capped voucher list as full history. Do not invent figures or scale a total projection by ledger closing-balance shares. Repeat the disclaimer that a forecast is a projection from past sales, not a promise. " +
             "Never invent balances."
         );
       } else {
@@ -1774,7 +1916,7 @@ export async function runCloudNativeToolLoop(
         : " If the user attaches an example Excel and asks for the same format, call tally_export_excel with match_template=true, template_path, and column_map.";
       parts.push(
         "You can read TallyPrime (localhost XML HTTP, read-only): " +
-          "tally_status; tally_list_ledgers; tally_trial_balance; tally_daybook; tally_outstanding; tally_sales; tally_cash_bank; " +
+          "tally_status; tally_list_ledgers; tally_trial_balance; tally_balance_sheet; tally_profit_and_loss; tally_daybook; tally_outstanding; tally_sales; tally_sales_projection; tally_cash_bank; " +
           "tally_live_dashboard (LIVE KPIs + pie/bar/line charts that Refresh from Tally — DEFAULT for any dashboard/visualization/report); " +
           "tally_export_excel (downloadable .xlsx with Raw/Pivot/Summary, or a sheet matching an attached example Excel). " +
           "For a complete dashboard: call tally_live_dashboard ONCE and set focus to the right tab " +
@@ -1783,24 +1925,22 @@ export async function runCloudNativeToolLoop(
           "fetch via tally_* then call render_chart (mix chart_type) + compact generate_html — never invent figures. " +
           "Do NOT invent multiple HTML files or claim dashboards exist unless the tool returned ok=true with a path — chips appear automatically from tool results. " +
           "Do NOT bake figures into generate_html for standard dashboards. Do NOT pass Tally row arrays into generate_spreadsheet — use tally_export_excel instead. " +
-          "Use tally_* exports for Q&A about specific balances. Never invent balances." +
+          "Use tally_* exports for Q&A about specific balances. Never invent balances. " +
+          "Infer implicit finance questions even when the user does not say Tally: “are we profitable?” → tally_profit_and_loss; “what is the balance sheet?” → tally_balance_sheet; “what is my projection into 2027” / forecast / next-year sales → tally_sales_projection. " +
+          "You may call several Tally tools, including across multiple rounds, until you have the books data the question needs. If one tool does not fully answer a variant question, call the other tools that can supply the missing history, then analyze those returned figures. " +
+          "Prefer tally_sales_projection for forecasts, with segment=export for international/export sales. If that result does not cover the requested slice, use sales summary byMonth / byMonthExport / byParty or another export, then compute from those complete totals. " +
+          "Do not stop at “not possible” while Tally still has the underlying data. Do not treat a capped voucher list as full history. Do not invent figures or scale a total projection by Sales vs Sales - Export closing balances. Repeat the disclaimer that a forecast is a projection from past sales, not a promise." +
           sheetNote
       );
       }
-    } else {
-      const lastUser = [...messages]
-        .reverse()
-        .find((m) => m.role === "user");
-      const lastUserText = lastUser
-        ? flattenMessageContent(lastUser.content)
-        : "";
-      if (looksLikeTallyRequest(lastUserText)) {
-        parts.push(
-          "Tally is not connected. Tell the user to open Settings → Connections → Connect Tally " +
-            "(enable HTTP Server in TallyPrime on localhost, usually port 9000). " +
-            "Never invent accounting figures."
-        );
-      }
+      const companyMemory = companyFileForPrompt();
+      if (companyMemory) parts.push(companyMemory);
+    } else if (tallyAddon) {
+      parts.push(
+        "Tally is not connected. If the user is asking about their books, profit, balance sheet, cash, sales, or a forecast from their accounts, tell them to open Settings → Connections → Connect Tally " +
+          "(enable HTTP Server in TallyPrime on localhost, usually port 9000). " +
+          "Never invent accounting figures."
+      );
     }
     const hint = parts.join(" ");
     const firstSystem = messages.findIndex((m) => m.role === "system");
@@ -2113,6 +2253,11 @@ export async function runCloudNativeToolLoop(
         if (hasFileSearch) {
           nextHintParts.push(
             "Only if you still need local-file context the user asked about, call search_knowledge_base (multiple parallel calls OK) with refined queries, then local_shell to deep-read absolute paths."
+          );
+        }
+        if (hasTally) {
+          nextHintParts.push(
+            "If the Tally results so far do not fully answer the question, call another tally_* tool for the missing books data and then analyze. Do not end with “not possible” while another export can still supply the figures."
           );
         }
         nextHintParts.push(

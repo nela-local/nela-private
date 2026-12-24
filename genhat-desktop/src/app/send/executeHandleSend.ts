@@ -15,6 +15,7 @@ import type { SendHandlerContext } from "./types";
 import { buildSendHandlerContext } from "./buildContext";
 import { useCloudStore } from "../../stores/cloudStore";
 import { useChatModeStore } from "../../stores/chatModeStore";
+import { isTallyBooksOnlyActive } from "../../stores/tallyStore";
 import { willRouteToCloud } from "./cloudOrLocalStream";
 import { isPrivateMode } from "../cloudPresentationMode";
 import { COPY } from "../copy";
@@ -55,9 +56,10 @@ export async function executeHandleSend(
 
   const slash = parseSlashCommands(text);
   const promptText = slashPromptForSend(slash);
-  const effectiveWebEnabled = ctx.webEnabled || slash.web;
-  const effectiveRagEnabled = ctx.ragEnabled || slash.rag;
-  const slashFileSearch = slash.files;
+  const booksOnly = isTallyBooksOnlyActive();
+  const effectiveWebEnabled = booksOnly ? false : ctx.webEnabled || slash.web;
+  const effectiveRagEnabled = booksOnly ? false : ctx.ragEnabled || slash.rag;
+  const slashFileSearch = booksOnly ? false : slash.files;
 
   const reuseUser = Boolean(options?.reuseExistingUserMessage);
   const lastMsg = session.messages[session.messages.length - 1];

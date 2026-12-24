@@ -1,0 +1,81 @@
+# Curated NL cases covering every chat-exposed tally_* tool.
+# Ground-truth keys (`*_abs`, `company`) are populated dynamically from live Tally
+# (Layer 1 Rust snapshot or `live_gt.py`) so assertions hold regardless of cumulative seed state.
+# api_only cases are skipped in Layer 2 (covered by Layer 1 Rust goldens).
+
+cases:
+  - id: status_connected
+    question: "Is my Tally company connected? What company am I on?"
+    expect_tools:
+      - tally_status
+    expect_text_from_gt:
+      - company
+
+  - id: list_ledgers_debtors
+    question: "List the Sundry Debtors ledgers from Tally with their closing balances."
+    expect_tools:
+      - tally_list_ledgers
+    expect_nonempty_rows: true
+    expect_amounts_from_gt:
+      - debtors_top1_abs
+
+  - id: trial_balance
+    question: "What is the trial balance from Tally for the current financial year? Include ledger debit and credit amounts."
+    expect_tools:
+      - tally_trial_balance
+    expect_nonempty_rows: true
+    expect_amounts_from_gt:
+      - tb_top_abs
+
+  - id: daybook
+    question: "Show recent day book / voucher entries from Tally. Summarize by voucher type."
+    expect_tools:
+      - tally_daybook
+    expect_nonempty_rows: true
+
+  - id: outstanding
+    question: "Show sundry debtors and creditors outstanding balances from Tally."
+    expect_tools:
+      - tally_outstanding
+    expect_nonempty_rows: true
+    expect_amounts_from_gt:
+      - outstanding_top_debtor_abs
+
+  - id: sales
+    question: "Summarize Tally sales vouchers and top customers by sales amount."
+    expect_tools:
+      - tally_sales
+    expect_nonempty_rows: true
+
+  - id: cash_bank
+    question: "What is the cash and bank position in Tally, including recent Payment, Receipt, and Contra movement?"
+    expect_tools:
+      - tally_cash_bank
+    expect_amounts_from_gt:
+      - cash_total_abs
+      - bank_total_abs
+
+  - id: live_dashboard
+    question: "Open a live Tally dashboard focused on sales."
+    expect_tools:
+      - tally_live_dashboard
+    expect_artifact: true
+    expect_artifact_kind: html
+
+  - id: export_excel
+    question: "Export the Tally trial balance to an Excel spreadsheet."
+    expect_tools:
+      - tally_export_excel
+    expect_artifact: true
+    expect_artifact_kind: xlsx
+
+  # API-only surfaces (not chat tools) — reported as skipped in Layer 2
+  - id: list_groups_api_only
+    question: ""
+    api_only: true
+    note: "tally_list_groups is implemented in Rust/Api but not a chat tool"
+
+  - id: bills_api_only
+    question: ""
+    api_only: true
+    note: "tally_bills is implemented in Rust/Api but not a chat tool"

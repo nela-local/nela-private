@@ -145,6 +145,8 @@ function resetSessionState(ctx: WorkspaceMutationContext): void {
   useTallyStore.setState({
     connected: false,
     wizardOpen: false,
+    reconnectPrompt: false,
+    watching: false,
     error: null,
     loading: false,
     scanning: false,

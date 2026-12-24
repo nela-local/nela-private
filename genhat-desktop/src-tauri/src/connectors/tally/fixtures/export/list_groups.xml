@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<ENVELOPE>
+ <HEADER>
+  <VERSION>1</VERSION>
+  <STATUS>1</STATUS>
+ </HEADER>
+ <BODY>
+  <DATA>
+   <COLLECTION>
+    <GROUP NAME="Sundry Debtors">
+     <PARENT>Current Assets</PARENT>
+    </GROUP>
+    <GROUP NAME="Sundry Creditors">
+     <PARENT>Current Liabilities</PARENT>
+    </GROUP>
+    <GROUP NAME="Cash-in-Hand">
+     <PARENT>Current Assets</PARENT>
+    </GROUP>
+    <GROUP NAME="Bank Accounts">
+     <PARENT>Current Assets</PARENT>
+    </GROUP>
+    <GROUP NAME="Sales Accounts">
+     <PARENT>Income</PARENT>
+    </GROUP>
+    <GROUP NAME="Purchase Accounts">
+     <PARENT>Expenses</PARENT>
+    </GROUP>
+    <GROUP NAME="Duties &amp; Taxes">
+     <PARENT>Current Liabilities</PARENT>
+    </GROUP>
+    <GROUP NAME="West Zone Debtors">
+     <PARENT>Sundry Debtors</PARENT>
+    </GROUP>
+    <GROUP NAME="East Zone Debtors">
+     <PARENT>Sundry Debtors</PARENT>
+    </GROUP>
+    <GROUP NAME="Local Creditors">
+     <PARENT>Sundry Creditors</PARENT>
+    </GROUP>
+   </COLLECTION>
+
+  </DATA>
+ </BODY>
+</ENVELOPE>

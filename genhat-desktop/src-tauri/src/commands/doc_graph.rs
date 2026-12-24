@@ -41,7 +41,7 @@ pub async fn start_indexing_directory(
         let report = run_incremental_sync(
             &root,
             &engine.data_dir,
-            &engine.kb,
+            engine.kb(),
             &engine.index,
             &embedder,
             None,
@@ -89,7 +89,7 @@ pub async fn query_knowledge_base(
 
     tauri::async_runtime::spawn_blocking(move || {
         let embedder = engine.embedder().map_err(|e| e.to_string())?;
-        let kb = engine.kb.read();
+        let kb = engine.kb().read();
         query_kb(&q, &kb, &engine.index, &embedder, top_k).map_err(|e| e.to_string())
     })
     .await

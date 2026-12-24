@@ -11,6 +11,12 @@ import {
 } from "lucide-react";
 import { useConnectorStore } from "../stores/connectorStore";
 import { useCloudStore } from "../stores/cloudStore";
+import ConnectorLogo from "./ConnectorLogo";
+import ConnectorFavoriteButton from "./ConnectorFavoriteButton";
+import {
+  sortConnectors,
+  useConnectorFavorites,
+} from "../app/connectorFavorites";
 import {
   hasTallyConnectorAccess,
   tallyUpgradeReason,
@@ -41,6 +47,8 @@ export default function ConnectorsPanel() {
   const openUpgradeModal = useCloudStore((s) => s.openUpgradeModal);
   void entitlement;
   const tallyUnlocked = hasTallyConnectorAccess();
+  const favoriteIds = useConnectorFavorites((s) => s.ids);
+  const toggleFavorite = useConnectorFavorites((s) => s.toggle);
 
   useEffect(() => {
     void refresh();
@@ -71,9 +79,22 @@ export default function ConnectorsPanel() {
 
       <div className="conn-providers">
         {(() => {
+          const favoriteSet = new Set(favoriteIds);
+          const tally = providers.find((p) => p.id === "tally");
+          const favorites = providers.filter(
+            (p) => p.id !== "tally" && favoriteSet.has(p.id),
+          );
+          const topIds = new Set([
+            ...(tally ? ["tally"] : []),
+            ...favorites.map((p) => p.id),
+          ]);
           const preferred = ["communication", "storage", "design", "accounting"];
           const cats = Array.from(
-            new Set(providers.map((p) => p.category || "storage"))
+            new Set(
+              providers
+                .filter((p) => !topIds.has(p.id))
+                .map((p) => p.category || "storage"),
+            ),
           ).sort((a, b) => {
             const ai = preferred.indexOf(a);
             const bi = preferred.indexOf(b);
@@ -82,98 +103,123 @@ export default function ConnectorsPanel() {
             if (bi === -1) return -1;
             return ai - bi;
           });
-          return cats.map((category) => (
-            <div key={category} className="conn-section">
-              <h4>{category}</h4>
-              {providers
-                .filter((p) => (p.category || "storage") === category)
-                .map((p) => {
-                  const thisConnecting = connectingProviderId === p.id;
-                  const conn = connections.find((c) => c.providerId === p.id);
-                  const connected = Boolean(conn);
-                  const storage = isStorageProvider(p);
-                  const tallyLocked = p.id === "tally" && !tallyUnlocked;
-                  return (
-                    <div key={p.id} className="conn-provider-row">
-                      <div>
-                        <div className="conn-provider-name">
-                          {p.displayName}
-                          {tallyLocked ? (
-                            <span className="conn-pill" style={{ marginLeft: 6 }}>
-                              Locked
-                            </span>
-                          ) : null}
-                        </div>
-                        {connected ? (
-                          <div className="conn-muted">
-                            {conn?.accountEmail
-                              ? `Connected as ${conn.accountEmail}`
-                              : "Connected"}
-                          </div>
-                        ) : tallyLocked ? (
-                          <div className="conn-muted">
-                            Paid Cloud + Tally Connector add-on
-                          </div>
-                        ) : p.description ? (
-                          <div className="conn-muted">{p.description}</div>
-                        ) : null}
-                        {p.comingSoon && !p.available && (
-                          <div className="conn-muted">Coming soon</div>
-                        )}
-                      </div>
-                      {!p.available ? (
-                        <span className="conn-pill">Soon</span>
-                      ) : tallyLocked ? (
-                        <button
-                          type="button"
-                          className="conn-btn primary"
-                          onClick={() => openUpgradeModal(tallyUpgradeReason())}
-                        >
-                          <Lock size={14} />
-                          Unlock
-                        </button>
-                      ) : connected ? (
-                        <div className="conn-conn-actions">
-                          {storage && conn ? (
-                            <button
-                              type="button"
-                              className="conn-btn"
-                              disabled={busy}
-                              onClick={() => void openBrowser(conn.id)}
-                              title="Pick folder to index"
-                            >
-                              <FolderOpen size={14} />
-                              Browse
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            className="conn-btn danger"
-                            disabled={busy}
-                            onClick={() => void disconnect(conn?.id ?? p.id)}
-                          >
-                            <Unplug size={14} />
-                            Disconnect
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="conn-btn primary"
-                          disabled={busy}
-                          onClick={() => void connectProvider(p.id)}
-                        >
-                          {thisConnecting ? (
-                            <Loader2 size={14} className="conn-spin" />
-                          ) : null}
-                          Connect
-                        </button>
-                      )}
+
+          const renderRow = (p: (typeof providers)[number]) => {
+            const thisConnecting = connectingProviderId === p.id;
+            const conn = connections.find((c) => c.providerId === p.id);
+            const connected = Boolean(conn);
+            const storage = isStorageProvider(p);
+            const tallyLocked = p.id === "tally" && !tallyUnlocked;
+            const starred = favoriteSet.has(p.id);
+            return (
+              <div key={p.id} className="conn-provider-row">
+                <div className="conn-provider-main">
+                  <ConnectorLogo id={p.id} />
+                  <div className="conn-provider-copy">
+                    <div className="conn-provider-name">
+                      {p.displayName}
+                      {tallyLocked ? (
+                        <span className="conn-pill" style={{ marginLeft: 6 }}>
+                          Locked
+                        </span>
+                      ) : null}
                     </div>
-                  );
-                })}
-            </div>
-          ));
+                    {connected ? (
+                      <div className="conn-muted">
+                        {conn?.accountEmail
+                          ? `Connected as ${conn.accountEmail}`
+                          : "Connected"}
+                      </div>
+                    ) : tallyLocked ? (
+                      <div className="conn-muted">
+                        Paid Cloud + Tally Connector add-on
+                      </div>
+                    ) : p.description ? (
+                      <div className="conn-muted">{p.description}</div>
+                    ) : null}
+                    {p.comingSoon && !p.available && (
+                      <div className="conn-muted">Coming soon</div>
+                    )}
+                  </div>
+                </div>
+                <ConnectorFavoriteButton
+                  active={starred}
+                  onToggle={() => toggleFavorite(p.id)}
+                />
+                {!p.available ? (
+                  <span className="conn-pill">Soon</span>
+                ) : tallyLocked ? (
+                  <button
+                    type="button"
+                    className="conn-btn primary"
+                    onClick={() => openUpgradeModal(tallyUpgradeReason())}
+                  >
+                    <Lock size={14} />
+                    Unlock
+                  </button>
+                ) : connected ? (
+                  <div className="conn-conn-actions">
+                    {storage && conn ? (
+                      <button
+                        type="button"
+                        className="conn-btn"
+                        disabled={busy}
+                        onClick={() => void openBrowser(conn.id)}
+                        title="Pick folder to index"
+                      >
+                        <FolderOpen size={14} />
+                        Browse
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="conn-btn danger"
+                      disabled={busy}
+                      onClick={() => void disconnect(conn?.id ?? p.id)}
+                    >
+                      <Unplug size={14} />
+                      Disconnect
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="conn-btn primary"
+                    disabled={busy}
+                    onClick={() => void connectProvider(p.id)}
+                  >
+                    {thisConnecting ? (
+                      <Loader2 size={14} className="conn-spin" />
+                    ) : null}
+                    Connect
+                  </button>
+                )}
+              </div>
+            );
+          };
+
+          return (
+            <>
+              {tally ? renderRow(tally) : null}
+              {favorites.length > 0 ? (
+                <div className="conn-section">
+                  <h4>Favorites</h4>
+                  {favorites.map(renderRow)}
+                </div>
+              ) : null}
+              {cats.map((category) => (
+                <div key={category} className="conn-section">
+                  <h4>{category}</h4>
+                  {providers
+                    .filter(
+                      (p) =>
+                        !topIds.has(p.id) && (p.category || "storage") === category,
+                    )
+                    .map(renderRow)}
+                </div>
+              ))}
+            </>
+          );
         })()}
       </div>
 
@@ -181,14 +227,23 @@ export default function ConnectorsPanel() {
         <div className="conn-section">
           <h4>Connected</h4>
           <ul className="conn-list">
-            {connections.map((c) => {
+            {sortConnectors(
+              connections.map((connection) => ({
+                id: connection.providerId,
+                connection,
+              })),
+              favoriteIds,
+            ).map(({ connection: c }) => {
               const storage = isStorageConnection(c.providerId);
               return (
                 <li key={c.id}>
                   <div className="conn-conn-main">
                     <span className="conn-conn-title">
-                      {c.displayName}
-                      {c.accountEmail ? ` · ${c.accountEmail}` : ""}
+                      <ConnectorLogo id={c.providerId} size={20} />
+                      <span>
+                        {c.displayName}
+                        {c.accountEmail ? ` · ${c.accountEmail}` : ""}
+                      </span>
                     </span>
                     <span className="conn-muted">
                       {c.status === "needsReauth"
@@ -200,6 +255,10 @@ export default function ConnectorsPanel() {
                           : "Ready"}
                     </span>
                   </div>
+                  <ConnectorFavoriteButton
+                    active={favoriteIds.includes(c.providerId)}
+                    onToggle={() => toggleFavorite(c.providerId)}
+                  />
                   <div className="conn-conn-actions">
                     {storage ? (
                       <>

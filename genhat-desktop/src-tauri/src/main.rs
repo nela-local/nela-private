@@ -28,6 +28,33 @@ use std::sync::Arc;
 use std::sync::RwLock;
 use tauri::Manager;
 
+/// The X11 webview is created without a size, so WebKit paints into a 1×1
+/// surface and the rest of the window stays white. Stretch it to the window.
+#[cfg(target_os = "linux")]
+fn expand_linux_webview<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) {
+    let size = window
+        .inner_size()
+        .unwrap_or(tauri::PhysicalSize::new(1100, 720));
+    let webview: &tauri::Webview<R> = window.as_ref();
+    let _ = webview.set_bounds(tauri::Rect {
+        position: tauri::PhysicalPosition::new(0, 0).into(),
+        size: tauri::PhysicalSize::new(size.width.max(640), size.height.max(480)).into(),
+    });
+}
+
+#[cfg(target_os = "linux")]
+fn schedule_linux_webview_expand(window: tauri::WebviewWindow) {
+    expand_linux_webview(&window);
+    let window_later = window.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        let redraw = window_later.clone();
+        let _ = window_later.run_on_main_thread(move || {
+            expand_linux_webview(&redraw);
+        });
+    });
+}
+
 #[cfg(all(target_os = "linux", not(debug_assertions)))]
 fn copy_missing_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
     if !src.is_dir() {
@@ -56,6 +83,16 @@ fn copy_missing_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    {
+        // WebKitGTK 2.52's dmabuf import paints a blank window on this Intel +
+        // X11 session. Shared-memory buffers keep accelerated compositing.
+        // Do not set WEBKIT_DISABLE_DMABUF_RENDERER: on 2.52 that aborts EGL.
+        if std::env::var_os("WEBKIT_DMABUF_RENDERER_FORCE_SHM").is_none() {
+            std::env::set_var("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1");
+        }
+    }
+
     // Load genhat-desktop/.env (and src-tauri/.env) for NELA_CLOUD_* URLs.
     let _ = dotenvy::from_path("../.env");
     let _ = dotenvy::dotenv();
@@ -65,6 +102,29 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                expand_linux_webview(&window);
+                let watched = window.clone();
+                let redraw = watched.clone();
+                watched.on_window_event(move |event| {
+                    // Closing Tally returns focus here and can leave WebKit blank.
+                    if let tauri::WindowEvent::Focused(true) = event {
+                        schedule_linux_webview_expand(redraw.clone());
+                    }
+                });
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                    let handle_for_task = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if let Some(window) = handle_for_task.get_webview_window("main") {
+                            expand_linux_webview(&window);
+                        }
+                    });
+                });
+            }
+
             // Connector catalog backends (driven by connectors.toml)
             app_lib::connectors::init();
 
@@ -154,6 +214,8 @@ fn main() {
 
             let llama_runtime_for_update = llama_runtime_dir.clone();
             tauri::async_runtime::spawn(async move {
+                // Defer network/archive check until after initial UI hydration settles.
+                tokio::time::sleep(std::time::Duration::from_secs(20)).await;
                 match app_lib::llama_updater::maybe_update_llama(&llama_runtime_for_update).await {
                     Ok(()) => log::info!("llama.cpp runtime update check finished"),
                     Err(err) => log::warn!("llama.cpp auto-update skipped: {err}"),
@@ -238,7 +300,7 @@ fn main() {
             // Start background enrichment worker (with app handle for event emission)
             RagPipeline::start_enrichment_worker(rag_pipeline.clone(), app.handle().clone());
 
-            // Start background scan for watched paths on launch
+            // Start background scan for watched paths after cold startup settles
             {
                 let db_for_scan = rag_pipeline.db.clone();
                 let pipeline_for_scan = rag_pipeline.clone();
@@ -247,6 +309,7 @@ fn main() {
                     .unwrap_or_else(|| "default".to_string());
                 let handle_for_scan = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(15)).await;
                     let wm = app_lib::rag::watchman::WatchedPathsManager::new(db_for_scan);
                     wm.scan_diff(pipeline_for_scan, &ws_id_for_scan, handle_for_scan).await;
                 });
@@ -278,7 +341,7 @@ fn main() {
             {
                 let engine_maint = memory_engine.clone();
                 tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                    tokio::time::sleep(std::time::Duration::from_secs(45)).await;
                     if let Err(e) = engine_maint.run_maintenance().await {
                         log::warn!("memory maintenance: {e}");
                     }
@@ -298,11 +361,11 @@ fn main() {
                 Ok(state) => {
                     let engine = state.engine();
                     app.manage(state);
-                    log::info!("Doc-graph knowledge base ready");
-                    // Autostart incremental sync of $HOME (diff-only on later launches).
+                    log::info!("Doc-graph knowledge base ready (lazy hydration)");
+                    // Autostart incremental sync of $HOME after startup + model/UI initialization settle.
                     let handle = app.handle().clone();
                     tauri::async_runtime::spawn(async move {
-                        tokio::time::sleep(std::time::Duration::from_secs(8)).await;
+                        tokio::time::sleep(std::time::Duration::from_secs(35)).await;
                         engine.spawn_home_autostart(Some(handle));
                     });
                 }
@@ -315,19 +378,16 @@ fn main() {
                         app.manage(state);
                         let handle = app.handle().clone();
                         tauri::async_runtime::spawn(async move {
-                            tokio::time::sleep(std::time::Duration::from_secs(8)).await;
+                            tokio::time::sleep(std::time::Duration::from_secs(35)).await;
                             engine.spawn_home_autostart(Some(handle));
                         });
                     }
                 }
             }
 
-            // Pre-warm the cross-encoder so the first grade request stays within budget.
-            let router_for_warm = router.clone();
-            tauri::async_runtime::spawn(async move {
-                let req = app_lib::router::tasks::grade_request("warm up", "warm up passage");
-                let _ = router_for_warm.route(&req).await;
-            });
+            // Cross-encoder grading models are initialized lazily by `TaskRouter`
+            // on the first real RAG `grade_request`, avoiding unnecessary ONNX
+            // memory allocation on Cloud-only, Tally, Artifact, or Audio sessions.
 
             // 10. Initialize playground state
             match PlaygroundState::new(&app_data_dir) {
@@ -556,13 +616,18 @@ fn main() {
             // TallyPrime read-only (localhost XML HTTP)
             app_lib::commands::tally::tally_status,
             app_lib::commands::tally::tally_connect,
+            app_lib::commands::tally::tally_restart,
             app_lib::commands::tally::tally_disconnect,
             app_lib::commands::tally::tally_ping,
             app_lib::commands::tally::tally_scan_ports,
             app_lib::commands::tally::tally_list_ledgers,
+            app_lib::commands::tally::tally_list_groups,
             app_lib::commands::tally::tally_trial_balance,
+            app_lib::commands::tally::tally_balance_sheet,
+            app_lib::commands::tally::tally_profit_and_loss,
             app_lib::commands::tally::tally_daybook,
             app_lib::commands::tally::tally_outstanding,
+            app_lib::commands::tally::tally_bills,
             app_lib::commands::tally::tally_sales,
             app_lib::commands::tally::tally_cash_bank,
             // Cloud storage connectors (File Indexer mirrors)

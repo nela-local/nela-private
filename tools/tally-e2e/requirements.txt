@@ -1,0 +1,4 @@
+PyYAML>=6.0
+playwright>=1.40.0
+websockets>=12.0
+requests>=2.31.0

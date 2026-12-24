@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "agenda",
+  "theme": "academic",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "agenda",
+      "title": "Today",
+      "items": [
+        {
+          "label": "Question",
+          "detail": "Why local models matter"
+        },
+        {
+          "label": "Evidence",
+          "detail": "Three measured constraints"
+        },
+        {
+          "label": "Decision",
+          "detail": "What to build next"
+        }
+      ]
+    }
+  ]
+}

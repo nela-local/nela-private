@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<ENVELOPE>
+ <HEADER>
+  <VERSION>1</VERSION>
+  <STATUS>1</STATUS>
+ </HEADER>
+ <BODY>
+  <DATA>
+   <COLLECTION>
+    <LEDGER NAME="Lotus Stores 10001" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1586.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Vertex Supplies 10002" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1598.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Willow Retail 10003 एजेंसी" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1609.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Coastal Wholesale 10004" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1621.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Udaya Agency 10005" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1632.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ravi Logistics 10006" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1644.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Horizon Agency 10007" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1655.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Omega Corp 10008" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1667.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Retail 10009" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1678.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Willow Distributors 10010 व्यापार &amp; Co." RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1690.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Vertex Mart 10011" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1701.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Bharat Stores 10012" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1713.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Bharat Pharma 10013" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1724.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Kaveri Corp 10014" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1736.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Enterprises 10015" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1747.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ganga Wholesale 10016" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1759.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Willow Mart 10017 व्यापार" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1770.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Udaya Industries 10018" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1782.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Metro Retail 10019" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1793.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Omega Agency 10020" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1805.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Agency 10021 &amp; Co." RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1816.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Horizon Logistics 10022" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1828.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Ravi Distributors 10023" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1839.50</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Indigo Logistics 10024 एजेंसी" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1851.00</CLOSINGBALANCE>
+    </LEDGER>
+    <LEDGER NAME="Nexus Wholesale 10025" RESERVEDNAME="">
+     <PARENT TYPE="String">Local Creditors</PARENT>
+     <CLOSINGBALANCE>-1862.50</CLOSINGBALANCE>
+    </LEDGER>
+   </COLLECTION>
+
+  </DATA>
+ </BODY>
+</ENVELOPE>

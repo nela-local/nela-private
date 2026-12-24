@@ -250,6 +250,7 @@ dependencies = [
  "log",
  "lopdf 0.32.0",
  "native-tls",
+ "nela-document-parser",
  "notify",
  "notify-rust",
  "ort",
@@ -4690,6 +4691,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "nela-document-parser"
+version = "0.1.0"
+dependencies = [
+ "calamine",
+ "csv",
+ "hex",
+ "lopdf 0.32.0",
+ "quick-xml 0.36.2",
+ "scraper",
+ "serde",
+ "sha2 0.10.9",
+ "zip 2.4.2",
 ]
 
 [[package]]

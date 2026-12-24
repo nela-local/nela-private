@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "feature_grid",
+  "theme": "technology",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "cards",
+      "variant": "four",
+      "title": "Runtime",
+      "cards": [
+        {
+          "heading": "Load",
+          "body": "Weights stay on disk until the first call."
+        },
+        {
+          "heading": "Decode",
+          "body": "Tokens stream without a round trip."
+        },
+        {
+          "heading": "Cache",
+          "body": "Repeated prompts reuse the prefix."
+        },
+        {
+          "heading": "Stop",
+          "body": "The process exits when the window closes."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "freeform",
+  "theme": "pastel",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "freeform",
+      "title": "Custom",
+      "elements": [
+        {
+          "type": "text",
+          "text": "Architecture",
+          "box": [
+            70,
+            60,
+            600,
+            100
+          ],
+          "style": "title"
+        },
+        {
+          "type": "shape",
+          "shape": "round_rect",
+          "box": [
+            70,
+            230,
+            350,
+            150
+          ],
+          "fill": "surface",
+          "text": "Spec"
+        },
+        {
+          "type": "shape",
+          "shape": "round_rect",
+          "box": [
+            500,
+            230,
+            350,
+            150
+          ],
+          "fill": "surface",
+          "text": "IR"
+        }
+      ]
+    }
+  ]
+}

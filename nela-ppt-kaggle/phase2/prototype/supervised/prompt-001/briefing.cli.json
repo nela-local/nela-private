@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "output": "/home/amogh/Documents/8thsem/major-project/nela/nela-ppt-kaggle/phase2/prototype/supervised/prompt-001/briefing.pptx",
+  "slides": 3,
+  "errors": [],
+  "warnings": [
+    {
+      "code": "TEXT_OVERFLOW",
+      "path": "slides[1]",
+      "message": "Text does not fit at the minimum caption size. The text is kept.",
+      "severity": "warning"
+    }
+  ]
+}

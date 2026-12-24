@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "executive_summary",
+  "theme": "financial_report",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "executive_summary",
+      "title": "Quarter in one page",
+      "body": "Demand stayed ahead of capacity. The team shipped the offline path and held the error budget. The next quarter funds evaluation, not a new model family."
+    }
+  ]
+}

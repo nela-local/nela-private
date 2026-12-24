@@ -1,0 +1,13 @@
+model: Qwen/Qwen3.5-0.8B
+method: lora_sft
+phase: 1
+grpo: false
+trl: "0.29"
+task: deck
+learning_rate: 2.0e-4
+epochs: 2
+max_length: 2048
+seed: 17
+constrained_decoding: false
+repair_before_score: false
+dataset: kalasapuraamogh/nela-dataset-rl

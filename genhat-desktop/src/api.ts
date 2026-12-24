@@ -1592,6 +1592,7 @@ export const Api = {
     port?: number | null;
     company?: string | null;
     lastError?: string | null;
+    needsRestart?: boolean;
   }> {
     return invoke("tally_status");
   },
@@ -1606,8 +1607,28 @@ export const Api = {
     port?: number | null;
     company?: string | null;
     lastError?: string | null;
+    needsRestart?: boolean;
   }> {
     return invoke("tally_connect", {
+      host: input.host,
+      port: input.port,
+      company: input.company ?? null,
+    });
+  },
+
+  async tallyRestart(input: {
+    host: string;
+    port: number;
+    company?: string | null;
+  }): Promise<{
+    connected: boolean;
+    host?: string | null;
+    port?: number | null;
+    company?: string | null;
+    lastError?: string | null;
+    needsRestart?: boolean;
+  }> {
+    return invoke("tally_restart", {
       host: input.host,
       port: input.port,
       company: input.company ?? null,
@@ -1668,6 +1689,18 @@ export const Api = {
     });
   },
 
+  async tallyListGroups(input?: { maxRows?: number | null }): Promise<{
+    ok: boolean;
+    company?: string | null;
+    groups: Array<{ name: string; parent?: string | null }>;
+    truncated: boolean;
+    error?: string | null;
+  }> {
+    return invoke("tally_list_groups", {
+      maxRows: input?.maxRows ?? null,
+    });
+  },
+
   async tallyTrialBalance(input?: {
     fromDate?: string | null;
     toDate?: string | null;
@@ -1694,6 +1727,72 @@ export const Api = {
     });
   },
 
+  async tallyBalanceSheet(input?: {
+    fromDate?: string | null;
+    toDate?: string | null;
+    maxRows?: number | null;
+  }): Promise<{
+    ok: boolean;
+    company?: string | null;
+    fromDate?: string | null;
+    toDate?: string | null;
+    report: string;
+    rows: Array<{
+      name: string;
+      amount?: string | null;
+      subAmount?: string | null;
+      amountValue?: number | null;
+    }>;
+    summary: {
+      netProfit?: number | null;
+      grossProfit?: number | null;
+      profitAndLossAc?: number | null;
+      profitable?: boolean | null;
+      lineCount: number;
+    };
+    truncated: boolean;
+    error?: string | null;
+  }> {
+    return invoke("tally_balance_sheet", {
+      fromDate: input?.fromDate ?? null,
+      toDate: input?.toDate ?? null,
+      maxRows: input?.maxRows ?? null,
+    });
+  },
+
+  async tallyProfitAndLoss(input?: {
+    fromDate?: string | null;
+    toDate?: string | null;
+    maxRows?: number | null;
+  }): Promise<{
+    ok: boolean;
+    company?: string | null;
+    fromDate?: string | null;
+    toDate?: string | null;
+    report: string;
+    rows: Array<{
+      name: string;
+      amount?: string | null;
+      subAmount?: string | null;
+      amountValue?: number | null;
+    }>;
+    summary: {
+      netProfit?: number | null;
+      grossProfit?: number | null;
+      profitAndLossAc?: number | null;
+      profitable?: boolean | null;
+      lineCount: number;
+    };
+    truncated: boolean;
+    error?: string | null;
+  }> {
+    return invoke("tally_profit_and_loss", {
+      fromDate: input?.fromDate ?? null,
+      toDate: input?.toDate ?? null,
+      maxRows: input?.maxRows ?? null,
+    });
+  },
+
   async tallyDaybook(input?: {
     fromDate?: string | null;
     toDate?: string | null;
@@ -1707,9 +1806,15 @@ export const Api = {
     lines: Array<{
       date?: string | null;
       voucherType?: string | null;
+      voucherNumber?: string | null;
       party?: string | null;
       amount?: string | null;
       narration?: string | null;
+      ledgerEntries?: Array<{
+        ledger: string;
+        amount?: string | null;
+        isDeemedPositive?: boolean | null;
+      }>;
     }>;
     truncated: boolean;
     error?: string | null;
@@ -1718,6 +1823,35 @@ export const Api = {
       fromDate: input?.fromDate ?? null,
       toDate: input?.toDate ?? null,
       voucherType: input?.voucherType ?? null,
+      maxRows: input?.maxRows ?? null,
+    });
+  },
+
+  async tallyBills(input?: {
+    report?: string | null;
+    fromDate?: string | null;
+    toDate?: string | null;
+    maxRows?: number | null;
+  }): Promise<{
+    ok: boolean;
+    company?: string | null;
+    report: string;
+    fromDate?: string | null;
+    toDate?: string | null;
+    bills: Array<{
+      party?: string | null;
+      billRef?: string | null;
+      billDate?: string | null;
+      dueDate?: string | null;
+      amount?: string | null;
+    }>;
+    truncated: boolean;
+    error?: string | null;
+  }> {
+    return invoke("tally_bills", {
+      report: input?.report ?? null,
+      fromDate: input?.fromDate ?? null,
+      toDate: input?.toDate ?? null,
       maxRows: input?.maxRows ?? null,
     });
   },
@@ -1776,6 +1910,15 @@ export const Api = {
       partyCount: number;
       byDay: Array<{ name: string; amount: number }>;
       byParty: Array<{ name: string; amount: number }>;
+      exportTotal?: number;
+      domesticTotal?: number;
+      exportVoucherCount?: number;
+      domesticVoucherCount?: number;
+      byDayExport?: Array<{ name: string; amount: number }>;
+      byDayDomestic?: Array<{ name: string; amount: number }>;
+      byMonth?: Array<{ name: string; amount: number }>;
+      byMonthExport?: Array<{ name: string; amount: number }>;
+      byMonthDomestic?: Array<{ name: string; amount: number }>;
     };
     truncated: boolean;
     error?: string | null;

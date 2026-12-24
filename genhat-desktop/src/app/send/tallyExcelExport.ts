@@ -68,6 +68,14 @@ export type TallyExportBuildResult = {
 function asReport(raw: unknown): TallyExportReport | null {
   if (raw === "daybook" || raw === "day_book") return "daybook";
   if (raw === "trial_balance" || raw === "trialBalance") return "trial_balance";
+  if (raw === "balance_sheet" || raw === "balanceSheet") return "balance_sheet";
+  if (
+    raw === "profit_and_loss" ||
+    raw === "profitAndLoss" ||
+    raw === "pnl" ||
+    raw === "p&l"
+  )
+    return "profit_and_loss";
   if (raw === "outstanding") return "outstanding";
   if (raw === "ledgers" || raw === "list_ledgers") return "ledgers";
   return null;
@@ -103,7 +111,7 @@ export function parseTallyExportArgs(
     return {
       ok: false,
       error:
-        "report is required: daybook | trial_balance | outstanding | ledgers",
+        "report is required: daybook | trial_balance | balance_sheet | profit_and_loss | outstanding | ledgers",
     };
   }
   const fromDate =
@@ -487,6 +495,51 @@ async function fetchFlat(
         credit: r.credit ?? "",
         net: r.closingBalance ?? "",
         parent: r.parent ?? "",
+      }));
+      return {
+        keys,
+        records,
+        company: res.company ?? null,
+        truncated: Boolean(res.truncated),
+        fromDate: res.fromDate ?? args.fromDate ?? null,
+        toDate: res.toDate ?? args.toDate ?? null,
+        error: res.error && records.length === 0 ? res.error : undefined,
+      };
+    }
+    case "balance_sheet":
+    case "profit_and_loss": {
+      const res =
+        args.report === "balance_sheet"
+          ? await Api.tallyBalanceSheet({
+              fromDate: args.fromDate,
+              toDate: args.toDate,
+              maxRows,
+            })
+          : await Api.tallyProfitAndLoss({
+              fromDate: args.fromDate,
+              toDate: args.toDate,
+              maxRows,
+            });
+      if (!res.ok) {
+        return {
+          keys: [],
+          records: [],
+          company: res.company ?? null,
+          truncated: false,
+          fromDate: args.fromDate ?? null,
+          toDate: args.toDate ?? null,
+          error:
+            res.error ??
+            (args.report === "balance_sheet"
+              ? "Balance sheet export failed."
+              : "Profit and loss export failed."),
+        };
+      }
+      const keys = ["name", "amount", "subAmount"];
+      const records = (res.rows ?? []).map((r) => ({
+        name: r.name,
+        amount: r.amount ?? "",
+        subAmount: r.subAmount ?? "",
       }));
       return {
         keys,

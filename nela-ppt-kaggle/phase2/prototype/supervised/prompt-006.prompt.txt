@@ -1,0 +1,15 @@
+Choose a slide plan. Reply with one JSON object and no other text.
+Use only ids from the catalog. Do not write the sentences yourself.
+The object has theme, density, and slides.
+theme is corporate_light or academic. density is compact or balanced.
+Each slide has layout and content_ids.
+Allowed layouts are title, table, process, and stat.
+A title slide may set variant to hero or editorial, and kicker to an id.
+A process slide sets variant to vertical.
+A table slide sets table to a table name and may set footnote to an id.
+A stat slide uses a content id that has a value.
+Do not use a hub diagram.
+
+Purpose: Explain how recommendation systems convert clicks into ranked results
+Catalog:
+{"content":{"deck_title":{"heading":"From Clicks to Ranked Results: How Recommendation Systems Work"},"summary":{"text":"Recommendation systems turn raw clicks into relevance scores that decide what users see first — and sustained ranking quality depends on the right data, the right models, and honest measurement."},"audience":{"heading":"Business professionals"},"algo_title":{"heading":"How Algorithms Turn Signals into Rankings"},"algo_note":{"text":"Collaborative filtering, matrix factorization, and Bayesian Personalized Ranking have been applied to generate ranked recommendation items for customers"},"arch_title":{"heading":"From Click to Rank: A Working Loop"},"a1":{"text":"React presentation layer for search and results"},"a2":{"text":"Express.js application layer for API and personalization logic"},"a3":{"text":"Elasticsearch data layer for storage and search"},"measure_title":{"heading":"Measuring What Matters"},"m1":{"text":"Offline evaluation speeds iteration, but historic logs reflect the old system's exposure: items never shown cannot collect clicks, and popularity can reinforce itself"},"m2":{"text":"Use time-based validation, inspect coverage and segments, and preserve a simple baseline"},"m3":{"text":"Online tests need a stable unit, exposure event, attribution rule, sample plan, guardrails, and decision threshold"},"m4":{"text":"A click increase can coincide with lower margin, more returns, worse discovery, or concentrated exposure — scorecards should reflect real product tradeoffs"},"sys_title":{"heading":"System vs. Engine"}},"tables":{"algorithms":{"columns":["Algorithm","Signal"],"rows":[["Content-based filtering","item attributes and user preferences"],["Hybrid models","behavioral and attribute signals"],["Collaborative filtering","ranked recommendation items"],["Graph-Based Ranking","indirect relationship"]]},"system":{"columns":["System","Engine"],"rows":[["modeling logic and ranking methodology","deployed software"],["multiple recommendation algorithms","single architecture"]]}}}

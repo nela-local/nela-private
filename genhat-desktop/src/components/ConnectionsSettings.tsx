@@ -1,20 +1,19 @@
 import { useEffect } from "react";
-import { HardDrive, Loader2, Mail, MessageCircle, Plug, Calculator, Lock } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import { useAuthStore } from "../stores/authStore";
 import { useConnectorStore } from "../stores/connectorStore";
 import { useCloudStore } from "../stores/cloudStore";
+import ConnectorLogo from "./ConnectorLogo";
+import ConnectorFavoriteButton from "./ConnectorFavoriteButton";
+import {
+  sortConnectors,
+  useConnectorFavorites,
+} from "../app/connectorFavorites";
+import "./ConnectorsPanel.css";
 import {
   hasTallyConnectorAccess,
   tallyUpgradeReason,
 } from "../app/tallyAccess";
-
-function iconFor(id: string, category?: string) {
-  if (id === "gmail") return Mail;
-  if (id === "telegram") return MessageCircle;
-  if (id === "tally") return Calculator;
-  if (category === "storage" || id === "gdrive") return HardDrive;
-  return Plug;
-}
 
 function formatPeriodEnd(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -55,6 +54,9 @@ export default function ConnectionsSettings() {
   const tallyUnlocked = hasTallyConnectorAccess();
   const tallyAddon = entitlement?.addons?.tallyConnector;
   const tallyActiveUntil = formatPeriodEnd(tallyAddon?.currentPeriodEnd);
+  const favoriteIds = useConnectorFavorites((s) => s.ids);
+  const toggleFavorite = useConnectorFavorites((s) => s.toggle);
+  const orderedProviders = sortConnectors(settingsProviders, favoriteIds);
 
   return (
     <div className="space-y-3">
@@ -82,8 +84,7 @@ export default function ConnectionsSettings() {
         ) : null}
       </div>
 
-      {settingsProviders.map((p) => {
-        const Icon = iconFor(p.id, p.category);
+      {orderedProviders.map((p) => {
         const conn = connections.find((c) => c.providerId === p.id);
         const connected = Boolean(conn);
         const isStorage =
@@ -112,8 +113,8 @@ export default function ConnectionsSettings() {
               p.comingSoon && !p.available ? "opacity-70" : ""
             }`}
           >
-            <div className="flex items-start gap-2 min-w-0">
-              <Icon size={16} className="mt-0.5 shrink-0 text-txt-muted" />
+            <div className="flex items-start gap-2.5 min-w-0">
+              <ConnectorLogo id={p.id} size={28} />
               <div className="min-w-0">
                 <div className="text-[0.85rem] font-semibold text-txt flex items-center gap-1.5">
                   {p.displayName}
@@ -139,6 +140,10 @@ export default function ConnectionsSettings() {
                 ) : null}
               </div>
             </div>
+            <ConnectorFavoriteButton
+              active={favoriteIds.includes(p.id)}
+              onToggle={() => toggleFavorite(p.id)}
+            />
             {!p.available ? (
               <button
                 type="button"
@@ -196,9 +201,7 @@ export default function ConnectionsSettings() {
               >
                 {thisConnecting ? (
                   <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Icon size={14} />
-                )}
+                ) : null}
                 {thisConnecting
                   ? p.id === "telegram"
                     ? "Connecting…"

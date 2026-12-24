@@ -18,6 +18,13 @@ import {
   buildTallyExcelWorkbook,
   parseTallyExportArgs,
 } from "./tallyExcelExport";
+import {
+  lookbackRange,
+  monthlySalesFromByDay,
+  normalizeSalesSegment,
+  projectSales,
+  PROJECTION_DISCLAIMER,
+} from "./tallyProjection";
 
 function clampMax(raw: unknown, fallback: number, hardMax: number): number {
   if (typeof raw === "number" && Number.isFinite(raw)) {
@@ -170,6 +177,52 @@ export async function executeTallyTrialBalance(
   );
 }
 
+export async function executeTallyBalanceSheet(
+  args: Record<string, unknown>,
+  options?: {
+    signal?: AbortSignal;
+    onStatus?: (message: string | null) => void;
+  }
+) {
+  const fromDate = optStr(args, "from_date", "fromDate", "from");
+  const toDate = optStr(args, "to_date", "toDate", "to");
+  const maxRows = clampMax(args.max_rows ?? args.maxRows, 150, 200);
+  const purpose = purposeOf(args, "Export Tally balance sheet");
+  return withConfirm(
+    "balance_sheet",
+    { purpose, fromDate, toDate, maxRows },
+    () => Api.tallyBalanceSheet({ fromDate, toDate, maxRows }),
+    {
+      ...options,
+      waitingLabel: "Waiting for you to allow balance sheet export…",
+      runningLabel: "Reading balance sheet from Tally…",
+    }
+  );
+}
+
+export async function executeTallyProfitAndLoss(
+  args: Record<string, unknown>,
+  options?: {
+    signal?: AbortSignal;
+    onStatus?: (message: string | null) => void;
+  }
+) {
+  const fromDate = optStr(args, "from_date", "fromDate", "from");
+  const toDate = optStr(args, "to_date", "toDate", "to");
+  const maxRows = clampMax(args.max_rows ?? args.maxRows, 150, 200);
+  const purpose = purposeOf(args, "Export Tally profit and loss");
+  return withConfirm(
+    "profit_and_loss",
+    { purpose, fromDate, toDate, maxRows },
+    () => Api.tallyProfitAndLoss({ fromDate, toDate, maxRows }),
+    {
+      ...options,
+      waitingLabel: "Waiting for you to allow profit and loss export…",
+      runningLabel: "Reading profit and loss from Tally…",
+    }
+  );
+}
+
 export async function executeTallyDaybook(
   args: Record<string, unknown>,
   options?: {
@@ -238,11 +291,126 @@ export async function executeTallySales(
   return withConfirm(
     "sales",
     { purpose, fromDate, toDate, maxRows },
-    () => Api.tallySales({ fromDate, toDate, maxRows }),
+    async () => {
+      const result = await Api.tallySales({ fromDate, toDate, maxRows });
+      return {
+        ...result,
+        forecastHint:
+          "Summary totals are complete for the filtered period. Voucher rows may be capped. Prefer tally_sales_projection for a standard forecast. If the question needs a slice, use byMonth / byMonthExport / byMonthDomestic / byParty from this summary, or call another Tally tool, then analyze. Do not treat the capped voucher list as the full history.",
+      };
+    },
     {
       ...options,
       waitingLabel: "Waiting for you to allow sales export…",
       runningLabel: "Reading sales from Tally…",
+    }
+  );
+}
+
+export async function executeTallySalesProjection(
+  args: Record<string, unknown>,
+  options?: {
+    signal?: AbortSignal;
+    onStatus?: (message: string | null) => void;
+  }
+) {
+  const now = new Date();
+  const lookback = lookbackRange(now);
+  const fromDate = optStr(args, "from_date", "fromDate", "from") ?? lookback.fromDate;
+  const toDate = optStr(args, "to_date", "toDate", "to") ?? lookback.toDate;
+  const yearRaw = args.target_year ?? args.targetYear ?? args.year;
+  let targetYear =
+    typeof yearRaw === "number" && Number.isFinite(yearRaw)
+      ? Math.floor(yearRaw)
+      : typeof yearRaw === "string" && yearRaw.trim()
+        ? Number.parseInt(yearRaw, 10)
+        : NaN;
+  if (!targetYear || !Number.isFinite(targetYear)) {
+    targetYear = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
+  }
+  const segment = normalizeSalesSegment(
+    args.segment ?? args.scope ?? args.kind ?? args.sales_segment
+  );
+  const purpose = purposeOf(
+    args,
+    segment === "export"
+      ? `Project international/export sales into ${targetYear} from past Tally sales`
+      : segment === "domestic"
+        ? `Project domestic sales into ${targetYear} from past Tally sales`
+        : `Project sales into ${targetYear} from past Tally sales`
+  );
+  return withConfirm(
+    "sales_projection",
+    { purpose, fromDate, toDate, maxRows: 5000 },
+    async () => {
+      const sales = await Api.tallySales({
+        fromDate,
+        toDate,
+        maxRows: 5000,
+      });
+      if (!sales.ok) {
+        return {
+          ok: false as const,
+          disclaimer: PROJECTION_DISCLAIMER,
+          error: sales.error ?? "Could not read sales from Tally.",
+        };
+      }
+      const monthly = monthlySalesFromByDay(sales.summary?.byDay ?? []);
+      const exportMonthly = monthlySalesFromByDay(
+        sales.summary?.byDayExport ?? []
+      );
+      const domesticMonthly = monthlySalesFromByDay(
+        sales.summary?.byDayDomestic ?? []
+      );
+      const totalProjection = projectSales(monthly, targetYear, now);
+      const exportProjection = projectSales(exportMonthly, targetYear, now);
+      const domesticProjection = projectSales(domesticMonthly, targetYear, now);
+      const selected =
+        segment === "export"
+          ? exportProjection
+          : segment === "domestic"
+            ? domesticProjection
+            : totalProjection;
+      if (segment === "export" && exportMonthly.length === 0) {
+        return {
+          ok: false as const,
+          disclaimer: PROJECTION_DISCLAIMER,
+          segment,
+          error:
+            "No export/international sales history was found on Sales - Export (or another Sales Export ledger).",
+          totalProjection,
+        };
+      }
+      const history =
+        segment === "export"
+          ? exportMonthly
+          : segment === "domestic"
+            ? domesticMonthly
+            : monthly;
+      return {
+        ...selected,
+        segment,
+        company: sales.company ?? null,
+        fromDate: sales.fromDate ?? fromDate,
+        toDate: sales.toDate ?? toDate,
+        truncated: Boolean(sales.truncated),
+        history,
+        exportTotal: sales.summary?.exportTotal ?? 0,
+        domesticTotal: sales.summary?.domesticTotal ?? 0,
+        exportVoucherCount: sales.summary?.exportVoucherCount ?? 0,
+        domesticVoucherCount: sales.summary?.domesticVoucherCount ?? 0,
+        totalProjection,
+        exportProjection,
+        domesticProjection,
+        warning: sales.truncated
+          ? "Sales export was truncated, so the projection may miss later vouchers."
+          : undefined,
+      };
+    },
+    {
+      ...options,
+      waitingLabel: "Waiting for you to allow sales export for a projection…",
+      runningLabel: "Reading past sales from Tally and building a projection…",
     }
   );
 }

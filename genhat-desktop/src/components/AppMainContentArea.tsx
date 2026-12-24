@@ -4,18 +4,19 @@ import type {
   IngestionStatus,
   MindMapGraph,
 } from "../types";
-import PodcastTab from "./PodcastTab";
 import ChatWindow from "./ChatWindow";
-import MindMapOverlay from "./MindMapOverlay";
 import ArtifactSidePanel from "./ArtifactSidePanel";
-import DashboardGallery from "./DashboardGallery";
 import { lazy, Suspense } from "react";
+import { useTallyMorningBrief } from "../app/useTallyMorningBrief";
 import { useSessionStore } from "../stores/sessionStore";
 import { useArtifactStreamStore } from "../stores/artifactStreamStore";
 import { useUIStore } from "../stores/uiStore";
 const PdfViewer = lazy(() => import("./PdfViewer"));
 const DocumentViewer = lazy(() => import("./DocumentViewer"));
 const PlaygroundMode = lazy(() => import("./PlaygroundMode"));
+const PodcastTab = lazy(() => import("./PodcastTab"));
+const DashboardGallery = lazy(() => import("./DashboardGallery"));
+const MindMapOverlay = lazy(() => import("./MindMapOverlay"));
 
 
 interface ModeOption {
@@ -133,6 +134,7 @@ export default function AppMainContentArea({
   generalGenerating = false,
   generalGenerationTime = null,
 }: AppMainContentAreaProps) {
+  useTallyMorningBrief();
   const updateSession = useSessionStore((s) => s.updateSession);
   const sidebarSection = useUIStore((s) => s.sidebarSection);
   const activeSessionId = activeSession?.id ?? null;
@@ -181,14 +183,30 @@ export default function AppMainContentArea({
           <PlaygroundMode onNavigateBack={onExitPlayground} />
         </Suspense>
       ) : chatMode === "podcast" ? (
-        <PodcastTab
-          hasDocuments={ragDocs.length > 0}
-          modeOptions={modeOptions}
-          currentMode={chatMode}
-          onSelectMode={onSelectMode}
-        />
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center text-txt-muted text-sm">
+              Loading audio studio…
+            </div>
+          }
+        >
+          <PodcastTab
+            hasDocuments={ragDocs.length > 0}
+            modeOptions={modeOptions}
+            currentMode={chatMode}
+            onSelectMode={onSelectMode}
+          />
+        </Suspense>
       ) : sidebarSection === "artifacts" ? (
-        <DashboardGallery />
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center text-txt-muted text-sm">
+              Loading artifacts…
+            </div>
+          }
+        >
+          <DashboardGallery />
+        </Suspense>
       ) : !activeSession ? (
         <div className="flex-1 flex items-center justify-center text-txt-muted text-sm">
           {activeWorkspace
@@ -273,12 +291,14 @@ export default function AppMainContentArea({
       )}
 
       {activeMindmapOverlay && (activeMindmapGraph || activeMindmapOverlay.isGenerating) && (
-        <MindMapOverlay
-          graph={activeMindmapGraph}
-          isGenerating={!!activeMindmapOverlay.isGenerating}
-          query={activeMindmapOverlay.query}
-          onClose={onCloseMindmapOverlay}
-        />
+        <Suspense fallback={null}>
+          <MindMapOverlay
+            graph={activeMindmapGraph}
+            isGenerating={!!activeMindmapOverlay.isGenerating}
+            query={activeMindmapOverlay.query}
+            onClose={onCloseMindmapOverlay}
+          />
+        </Suspense>
       )}
 
       {pdfLoading && (

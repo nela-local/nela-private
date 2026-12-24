@@ -1,0 +1,56 @@
+{
+  "schema_valid": true,
+  "compile_success": true,
+  "slide_count": 3,
+  "element_count": 31,
+  "out_of_bounds_elements": 0,
+  "text_overflow_count": 1,
+  "unintended_overlap_count": 0,
+  "missing_assets": 0,
+  "rasterized_slide_count": 0,
+  "min_font_size": 10,
+  "average_font_size": 17.1,
+  "auto_layout_corrections": 4,
+  "warnings": [
+    {
+      "code": "TEXT_OVERFLOW",
+      "path": "slides[1]",
+      "message": "Text does not fit at the minimum caption size. The text is kept.",
+      "severity": "warning"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[2]",
+      "message": "heading font reduced from 16pt to 14pt",
+      "severity": "info"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[2]",
+      "message": "heading font reduced from 16pt to 12pt",
+      "severity": "info"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[2]",
+      "message": "heading font reduced from 16pt to 12pt",
+      "severity": "info"
+    },
+    {
+      "code": "FONT_REDUCED",
+      "path": "slides[2]",
+      "message": "heading font reduced from 16pt to 12pt",
+      "severity": "info"
+    }
+  ],
+  "errors": [],
+  "repairs": [],
+  "unsupported": [],
+  "timing_ms": {
+    "validation": 1,
+    "layout": 5,
+    "pptx_generation": 80,
+    "total": 89.49389100000002
+  },
+  "pptx_bytes": 95712
+}

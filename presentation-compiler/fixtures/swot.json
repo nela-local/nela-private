@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "swot",
+  "theme": "corporate_light",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "swot",
+      "title": "Local runtime",
+      "strengths": [
+        "Offline"
+      ],
+      "weaknesses": [
+        "Limited context"
+      ],
+      "opportunities": [
+        "On-device tools"
+      ],
+      "threats": [
+        "Memory pressure"
+      ]
+    }
+  ]
+}

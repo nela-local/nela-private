@@ -1,0 +1,16 @@
+{
+  "name": "nela-tally-e2e-playwright",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/ws": "^8.5.13",
+    "ws": "^8.18.0",
+    "yaml": "^2.6.0"
+  }
+}

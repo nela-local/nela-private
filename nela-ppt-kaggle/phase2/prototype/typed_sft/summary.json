@@ -1,0 +1,8 @@
+{
+  "train": 80,
+  "development": 20,
+  "development_ids": "prompt-081 through prompt-100",
+  "compiler_valid_gold": 100,
+  "coverage": 1.0,
+  "one_target_per_prompt": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "aspect_ratio": "16:9",
+  "title": "architecture_diagram",
+  "theme": "technology",
+  "slides": [
+    {
+      "id": "s1",
+      "layout": "diagram",
+      "variant": "hierarchy",
+      "title": "Compiler",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "DeckSpec"
+        },
+        {
+          "id": "b",
+          "label": "Theme"
+        },
+        {
+          "id": "c",
+          "label": "Layout"
+        },
+        {
+          "id": "d",
+          "label": "PPTX"
+        }
+      ]
+    }
+  ]
+}

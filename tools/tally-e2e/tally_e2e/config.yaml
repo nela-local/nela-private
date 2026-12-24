@@ -1,0 +1,28 @@
+host: "127.0.0.1"
+port: 9000
+company: "NELA Seed Co"
+scenario: "msme-trading-gst"
+scale: "small"
+seed: 42
+
+wine_prefix: "~/.wine"
+tally_exe: "~/.wine/drive_c/Program Files/TallyPrimeEditLog/tally.exe"
+
+# Paths relative to tools/tally-e2e/
+nela_cwd: "../../genhat-desktop"
+tally_seed_cwd: "../tally-seed"
+
+# Control bridge the desktop app connects to when NELA_E2E=1
+e2e_bridge_host: "127.0.0.1"
+e2e_bridge_port: 17321
+
+vite_url: "http://127.0.0.1:5173"
+tally_ready_timeout_sec: 120
+nela_ready_timeout_sec: 300
+layer2_chat_timeout_sec: 180
+
+amount_tolerance: 0.01
+
+# Catalog used for gap inventory in the report
+api_ecosystem_catalog: "../../.cursor/skills/tally-xml-api/catalog/api-ecosystem.json"
+gap_map: "../../.cursor/skills/tally-xml-api/reference/nela-gap-map.md"

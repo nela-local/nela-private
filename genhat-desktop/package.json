@@ -11,8 +11,11 @@
     "prepare:sidecars": "node scripts/prepare-sidecars.mjs",
     "prepare:sidecars:release": "node scripts/prepare-sidecars.mjs --release",
     "prepare:llama": "node scripts/fetch-llama-binaries.mjs",
-    "tauri:dev": "npm run prepare:sidecars && tauri dev",
-    "tauri:build": "npm run prepare:sidecars:release && tauri build"
+    "tauri:dev": "npm run prepare:sidecars && node scripts/run-tauri-dev.mjs",
+    "tauri:build": "npm run prepare:sidecars:release && tauri build",
+    "e2e:tally": "cd ../tools/tally-e2e && PYTHONPATH=. python3 -m tally_e2e run",
+    "e2e:tally:light": "cd ../tools/tally-e2e && PYTHONPATH=. python3 -m tally_e2e run --light",
+    "e2e:tally:preflight": "cd ../tools/tally-e2e && PYTHONPATH=. python3 -m tally_e2e preflight"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",

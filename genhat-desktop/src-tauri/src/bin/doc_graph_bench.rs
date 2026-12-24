@@ -137,7 +137,7 @@ fn main() {
     let report: PipelineReport = run_pipeline(
         &root,
         &engine.data_dir,
-        &engine.kb,
+        engine.kb(),
         &engine.index,
         &embedder,
         max_files,
@@ -251,7 +251,7 @@ fn main() {
     println!("\nWrote {}", json_path.display());
 
     if total_parsed > 0 {
-        let kb = engine.kb.read();
+        let kb = engine.kb().read();
         match query_kb(
             "revenue growth metrics",
             &kb,

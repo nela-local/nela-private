@@ -14,6 +14,8 @@ export default function TallyConnectModal() {
   const loading = useTallyStore((s) => s.loading);
   const scanning = useTallyStore((s) => s.scanning);
   const error = useTallyStore((s) => s.error);
+  const needsRestart = useTallyStore((s) => s.needsRestart);
+  const restart = useTallyStore((s) => s.restart);
   const host0 = useTallyStore((s) => s.host);
   const port0 = useTallyStore((s) => s.port);
   const company0 = useTallyStore((s) => s.company);
@@ -94,11 +96,10 @@ export default function TallyConnectModal() {
           </button>
         </div>
         <p className="gmail-confirm__hint">
-          Enable <strong>HTTP Server</strong> in TallyPrime (see below), load
-          your company, then connect. Leave <strong>Company blank</strong> unless
-          you paste the exact company name from Tally. Use{" "}
-          <strong>Find port</strong> if not on <code>9000</code>. Read-only —
-          NELA never writes vouchers.
+          NELA starts Tally if it is closed, then waits until a company is
+          loaded. Leave <strong>Company blank</strong> unless you paste the exact
+          name from Tally. Use <strong>Find port</strong> if not on{" "}
+          <code>9000</code>. Read-only — NELA never writes vouchers.
         </p>
         <p className="gmail-confirm__hint" style={{ marginTop: 0 }}>
           Gateway: <strong>F1 → Settings → Connectivity / Advanced
@@ -202,6 +203,23 @@ export default function TallyConnectModal() {
             >
               Cancel
             </button>
+            {needsRestart ? (
+              <button
+                type="button"
+                className="gmail-confirm__send"
+                disabled={busy}
+                onClick={() =>
+                  void restart({
+                    host: host.trim() || "127.0.0.1",
+                    port: Number.parseInt(port, 10) || 9000,
+                    company: company.trim() || undefined,
+                  })
+                }
+              >
+                {loading ? <Loader2 size={14} className="animate-spin" /> : null}
+                Restart Tally
+              </button>
+            ) : null}
             <button
               type="submit"
               className="gmail-confirm__send"

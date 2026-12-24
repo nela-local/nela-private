@@ -190,7 +190,7 @@ fn flush_paths(engine: &Arc<DocGraphEngine>, paths: &[PathBuf]) {
         let report = sync_paths(
             paths,
             &engine.data_dir,
-            &engine.kb,
+            engine.kb(),
             &engine.index,
             &embedder,
             None,
@@ -229,7 +229,7 @@ fn flush_full_resync(engine: &Arc<DocGraphEngine>, root: &Path) {
         let report = crate::doc_graph::engine::run_incremental_sync(
             root,
             &engine.data_dir,
-            &engine.kb,
+            engine.kb(),
             &engine.index,
             &embedder,
             None,

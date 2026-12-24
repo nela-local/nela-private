@@ -49,10 +49,13 @@ function syncTelegramStoreFromConnections(connections: ConnectorConnection[]) {
 }
 
 function syncTallyStoreFromConnections(connections: ConnectorConnection[]) {
+  const state = useTallyStore.getState();
+  // A health drop owns the connected flag until the user reconnects or cancels.
+  if (state.reconnectPrompt) return;
   const tally = connections.find((c) => c.providerId === "tally");
   if (tally) {
     useTallyStore.setState({ connected: true });
-  } else {
+  } else if (state.connected) {
     useTallyStore.setState({ connected: false });
   }
 }

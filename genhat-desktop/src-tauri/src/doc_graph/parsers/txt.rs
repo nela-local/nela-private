@@ -13,19 +13,27 @@ impl DocumentParser for TxtParser {
     }
 
     fn parse(&self, path: &Path) -> Result<ParsedDocument, ParserError> {
-        let bytes = std::fs::read(path)?;
-        let text = String::from_utf8_lossy(&bytes).to_string();
+        // Share byte extraction and coverage limits with the headless worker.
+        use std::io::Read;
+        let mut bytes = Vec::new();
+        std::fs::File::open(path)?
+            .take((nela_document_parser::MAX_BYTES + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        // Desktop JSON remains plain text; it is not a headless service format.
+        let result = nela_document_parser::parse(&bytes, "document.txt", "text/plain");
+        if result.status == nela_document_parser::Status::Unreadable && !bytes.is_empty() {
+            return Err(ParserError::Parse(result.warnings.join("; ")));
+        }
+        if !result.warnings.is_empty() {
+            log::warn!("Text extraction coverage: {}", result.warnings.join("; "));
+        }
         let title = path
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("document.txt")
             .to_string();
 
-        let paragraphs: Vec<&str> = text
-            .split("\n\n")
-            .map(str::trim)
-            .filter(|p| !p.is_empty())
-            .collect();
+        let paragraphs: Vec<&str> = result.blocks.iter().map(|b| b.text.as_str()).collect();
 
         if paragraphs.is_empty() {
             return Ok(ParsedDocument {

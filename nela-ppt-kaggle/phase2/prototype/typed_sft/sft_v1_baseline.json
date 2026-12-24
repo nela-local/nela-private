@@ -1,0 +1,21 @@
+{
+  "name": "SFT v1",
+  "status": "frozen",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "training": "corrected assistant-span SFT, manual prompt-prefix mask",
+  "dataset": "71 training briefs from the 80 typed plans",
+  "excluded_from_loss": ["prompt-004"],
+  "validation_ids": ["prompt-016", "prompt-001", "prompt-031", "prompt-011", "prompt-070", "prompt-007", "prompt-073", "prompt-050"],
+  "development": "prompt-081 through prompt-100",
+  "epochs": 3,
+  "steps": 213,
+  "checkpoints": [53, 106, 160, 213],
+  "selected": {
+    "fresh_lora": {"step": 213, "development_compiler": "12/20"},
+    "v6_continuation": {"step": 160, "development_compiler": "13/20"}
+  },
+  "unmodified_development_compiler": {"base": "0/20", "v6": "0/20"},
+  "kernel": "kalasapuraamogh/nela-typed-sft-comparison version 2",
+  "visual_audit": "rendered gold against selected compiled decks for prompt-081, 083, 087, 088, and 100",
+  "grpo": "not started"
+}

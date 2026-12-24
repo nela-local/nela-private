@@ -20,7 +20,7 @@ function readPreferredMode(): CloudRoutingPreference {
   } catch {
     /* ignore */
   }
-  return "local";
+  return "cloud";
 }
 
 function persistPreferredMode(mode: CloudRoutingPreference) {

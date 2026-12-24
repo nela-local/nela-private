@@ -1,0 +1,496 @@
+[
+  {
+    "id": "academic_lecture",
+    "intent": "Serif academic lecture. Medium density, one idea per slide, comparison then a vertical pipeline.",
+    "signature_slide": 4,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "academic",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "editorial",
+          "kicker": "For students",
+          "title": "Retrieval-Augmented Generation",
+          "subtitle": "How it works, and where teams use it"
+        },
+        {
+          "id": "s2",
+          "layout": "bullets",
+          "title": "What RAG is",
+          "points": [
+            "RAG fetches information from specific and relevant data sources before the model answers (NVIDIA).",
+            "It is a hybrid of search or databases and a generative model (Google Cloud, Databricks).",
+            "The model reads trusted sources at query time instead of relying only on training data (Meilisearch)."
+          ]
+        },
+        {
+          "id": "s3",
+          "layout": "comparison",
+          "variant": "balanced_cards",
+          "title": "Why static model knowledge is not enough",
+          "left": {
+            "heading": "The problem",
+            "points": [
+              "Knowledge is encoded in parameters during training, so it stays static (First Principles).",
+              "The model does not know your data (Databricks)."
+            ]
+          },
+          "right": {
+            "heading": "What RAG does",
+            "points": [
+              "It retrieves relevant documents at query time and passes them in as context (Databricks).",
+              "Answers are grounded in that retrieved information (Microsoft Learn)."
+            ]
+          }
+        },
+        {
+          "id": "s4",
+          "layout": "process",
+          "variant": "vertical",
+          "title": "From documents to a grounded answer",
+          "steps": [
+            {"label": "Prepare", "detail": "Document preparation and chunking."},
+            {"label": "Index", "detail": "Vector indexing stores each chunk as an embedding."},
+            {"label": "Retrieve", "detail": "A query finds semantically similar sources in the vector database."},
+            {"label": "Augment", "detail": "Prompt augmentation sends those sources with the query to the model."}
+          ]
+        },
+        {
+          "id": "s5",
+          "layout": "cards",
+          "variant": "four",
+          "title": "Where teams use it",
+          "cards": [
+            {"heading": "Support and knowledge", "body": "Customer support, market analysis, and knowledge management use answers grounded in internal documentation."},
+            {"heading": "Banks and insurers", "body": "Banks ask about AML and KYC regulations. Insurers analyze policy documents."},
+            {"heading": "Aviation and legal", "body": "Engineers search maintenance manuals. Legal teams use it for contract intelligence."},
+            {"heading": "Retail, finance, product", "body": "Retail studies seasonal sales. Finance drafts reports from invoices and logs. Twilio and Atlassian use it to make generated content more reliable."}
+          ]
+        },
+        {
+          "id": "s6",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "What students should keep",
+          "points": [
+            "Answers can use fresh information, so they stay more accurate and relevant (Google Cloud).",
+            "This is less expensive than retraining, and teams can hot-swap sources (NVIDIA).",
+            "Developers control sources and can set authorization levels (AWS).",
+            "The same pattern scales to support, knowledge bases, and internal search (Databricks)."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimal_sequence",
+    "intent": "White minimal deck. More slides, shorter lines, one point on screen at a time.",
+    "signature_slide": 6,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "modern_minimal",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "minimal",
+          "kicker": "Students",
+          "title": "Retrieval-Augmented Generation",
+          "subtitle": "A quieter walk through the same facts"
+        },
+        {
+          "id": "s2",
+          "layout": "section",
+          "variant": "minimal",
+          "title": "The model does not know your data"
+        },
+        {
+          "id": "s3",
+          "layout": "bullets",
+          "title": "Knowledge stays where training left it",
+          "points": [
+            "Knowledge is encoded in parameters during training, so it is static and hard to update (First Principles).",
+            "A model does not know your data (Databricks)."
+          ]
+        },
+        {
+          "id": "s4",
+          "layout": "quote",
+          "message": "RAG fetches information from specific and relevant data sources so the answer is grounded.",
+          "attribution": "NVIDIA, as cited in the brief"
+        },
+        {
+          "id": "s5",
+          "layout": "section",
+          "variant": "chapter",
+          "title": "Four steps, then the answer"
+        },
+        {
+          "id": "s6",
+          "layout": "process",
+          "variant": "horizontal_steps",
+          "title": "Prepare, index, retrieve, augment",
+          "steps": [
+            {"label": "Prepare", "detail": "Chunk the documents."},
+            {"label": "Index", "detail": "Store embeddings."},
+            {"label": "Retrieve", "detail": "Find similar sources."},
+            {"label": "Augment", "detail": "Add them to the prompt."}
+          ]
+        },
+        {
+          "id": "s7",
+          "layout": "bullets",
+          "title": "What those steps do",
+          "points": [
+            "Document preparation and chunking, vector indexing, retrieval, and prompt augmentation (Databricks).",
+            "The query becomes an embedding. A vector database returns semantically similar sources (NVIDIA, Google Cloud).",
+            "The retrieved sources go with the original query to the generative model (AWS)."
+          ]
+        },
+        {
+          "id": "s8",
+          "layout": "cards",
+          "variant": "four",
+          "title": "Where a team would use it",
+          "cards": [
+            {"heading": "Support", "body": "Customer support and knowledge management, grounded in internal documentation."},
+            {"heading": "Regulated work", "body": "AML and KYC questions, insurance policy documents, maintenance manuals, and contract intelligence."},
+            {"heading": "Commerce", "body": "Seasonal sales for inventory planning, and finance reports from invoices and transaction logs."},
+            {"heading": "Product teams", "body": "Twilio and Atlassian use RAG to make AI-generated content more reliable."}
+          ]
+        },
+        {
+          "id": "s9",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "Keep these four",
+          "points": [
+            "Fresher answers from trusted sources (Google Cloud).",
+            "Less expensive than retraining, with hot-swap sources (NVIDIA).",
+            "Developers set the sources and the authorization levels (AWS).",
+            "It scales to support, knowledge bases, and internal search (Databricks)."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "investor_benefits",
+    "intent": "Warm pitch theme. Benefits first, as four labeled cards, then the mechanism. No invented numbers.",
+    "signature_slide": 2,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "investor_pitch",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "hero",
+          "kicker": "For students",
+          "title": "Ground the model in your sources",
+          "subtitle": "Retrieval-augmented generation, without retraining"
+        },
+        {
+          "id": "s2",
+          "layout": "cards",
+          "variant": "four",
+          "title": "Why a team chooses RAG",
+          "cards": [
+            {"heading": "Fresh", "body": "Access to fresh information makes the answer more accurate, up to date, and relevant (Google Cloud)."},
+            {"heading": "Lower cost", "body": "It is less expensive than retraining, and sources can be hot-swapped (NVIDIA)."},
+            {"heading": "Controlled", "body": "Developers choose the sources and can restrict retrieval with authorization levels (AWS)."},
+            {"heading": "Scalable", "body": "The same pattern fits support, knowledge bases, and internal search (Databricks)."}
+          ]
+        },
+        {
+          "id": "s3",
+          "layout": "comparison",
+          "variant": "versus",
+          "title": "Training data versus a retrieved source",
+          "left": {
+            "heading": "Static parameters",
+            "points": [
+              "Knowledge is encoded in parameters during training (First Principles).",
+              "The model does not know your data (Databricks)."
+            ]
+          },
+          "right": {
+            "heading": "Retrieved context",
+            "points": [
+              "RAG fetches information from specific and relevant data sources (NVIDIA).",
+              "Retrieved documents are passed in at query time (Databricks, Microsoft Learn)."
+            ]
+          }
+        },
+        {
+          "id": "s4",
+          "layout": "process",
+          "variant": "horizontal_steps",
+          "title": "The path to a grounded answer",
+          "steps": [
+            {"label": "Prepare", "detail": "Chunk documents."},
+            {"label": "Index", "detail": "Vector indexing."},
+            {"label": "Retrieve", "detail": "Find semantically similar sources."},
+            {"label": "Augment", "detail": "Prompt augmentation."}
+          ]
+        },
+        {
+          "id": "s5",
+          "layout": "cards",
+          "variant": "four",
+          "title": "Where the work shows up",
+          "cards": [
+            {"heading": "Support", "body": "Customer support, market analysis, and knowledge management grounded in internal documentation."},
+            {"heading": "Finance and insurance", "body": "AML and KYC questions, policy documents, and reports drawn from invoices and transaction logs."},
+            {"heading": "Field and legal", "body": "Maintenance manuals in aviation, and contract intelligence for legal teams."},
+            {"heading": "Product", "body": "Retail seasonal sales, plus reliability work at Twilio and Atlassian."}
+          ]
+        },
+        {
+          "id": "s6",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "The decision in one line",
+          "message": "Retrieve trusted sources at query time instead of retraining the model.",
+          "points": [
+            "Document preparation and chunking, vector indexing, retrieval, and prompt augmentation.",
+            "Users can have a conversation with a repository they are allowed to see (NVIDIA, AWS)."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "editorial_narrative",
+    "intent": "Editorial serif. A quote opens the argument, then two columns, then cards.",
+    "signature_slide": 2,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "editorial",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "editorial",
+          "kicker": "A student briefing",
+          "title": "Ask the sources, then answer",
+          "subtitle": "Retrieval-augmented generation"
+        },
+        {
+          "id": "s2",
+          "layout": "quote",
+          "message": "RAG fetches information from specific and relevant data sources so a generative model can answer from trusted material.",
+          "attribution": "NVIDIA, as cited in the brief"
+        },
+        {
+          "id": "s3",
+          "layout": "columns",
+          "variant": "two",
+          "title": "A hybrid, aimed at a static model",
+          "cards": [
+            {
+              "heading": "The hybrid",
+              "body": "Search and databases plus a generative model (Google Cloud, Databricks). The query is embedded, and a vector database returns semantically similar sources."
+            },
+            {
+              "heading": "The gap",
+              "body": "Knowledge is encoded in parameters during training, so it is static. The model does not know your data (First Principles, Databricks)."
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "layout": "bullets",
+          "title": "Four moves, in order",
+          "points": [
+            "Document preparation and chunking.",
+            "Vector indexing of those chunks as embeddings.",
+            "Retrieval of semantically similar sources.",
+            "Prompt augmentation: the sources go with the query to the model (Databricks, AWS)."
+          ]
+        },
+        {
+          "id": "s5",
+          "layout": "cards",
+          "variant": "four",
+          "title": "The rooms where this is already useful",
+          "cards": [
+            {"heading": "The support desk", "body": "Customer support and knowledge management, using internal documentation."},
+            {"heading": "The compliance desk", "body": "AML and KYC for banks, and policy documents for insurers."},
+            {"heading": "The hangar and the firm", "body": "Maintenance manuals for aviation, and contract intelligence for legal teams."},
+            {"heading": "The business team", "body": "Seasonal sales, finance reports from invoices and logs, and reliability work at Twilio and Atlassian."}
+          ]
+        },
+        {
+          "id": "s6",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "Leave with the trade",
+          "points": [
+            "Fresher, more relevant answers (Google Cloud).",
+            "Less expensive than retraining, and sources hot-swap (NVIDIA).",
+            "Authorization levels decide which sources can be retrieved (AWS).",
+            "Support, knowledge bases, and internal search can share the pattern (Databricks)."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "technology_pipeline",
+    "intent": "Dark technical theme. The pipeline is the first content slide, with the uses after the mechanism.",
+    "signature_slide": 2,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "technology",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "branded",
+          "kicker": "Students",
+          "title": "Retrieval at query time",
+          "subtitle": "How RAG grounds a generative model"
+        },
+        {
+          "id": "s2",
+          "layout": "process",
+          "variant": "vertical",
+          "title": "Document preparation through prompt augmentation",
+          "steps": [
+            {"label": "Prepare", "detail": "Document preparation and chunking."},
+            {"label": "Index", "detail": "Vector indexing writes embeddings into a vector database."},
+            {"label": "Retrieve", "detail": "The query embedding finds semantically similar sources. Embeddings can cover text, images, audio, and video (Google Cloud)."},
+            {"label": "Augment", "detail": "Prompt augmentation combines those sources with the user query before generation (AWS)."}
+          ]
+        },
+        {
+          "id": "s3",
+          "layout": "comparison",
+          "variant": "balanced_cards",
+          "title": "Parameters versus a retrieved passage",
+          "left": {
+            "heading": "Inside the model",
+            "points": [
+              "Knowledge is encoded in parameters during training and stays static (First Principles).",
+              "The model does not know your data (Databricks)."
+            ]
+          },
+          "right": {
+            "heading": "Beside the model",
+            "points": [
+              "RAG fetches information from specific and relevant data sources (NVIDIA).",
+              "Retrieved documents are the context for the answer (Microsoft Learn)."
+            ]
+          }
+        },
+        {
+          "id": "s4",
+          "layout": "cards",
+          "variant": "four",
+          "title": "Teams that already need this",
+          "cards": [
+            {"heading": "Support", "body": "Customer support, market analysis, and knowledge management on internal documentation."},
+            {"heading": "Regulated", "body": "AML and KYC assistants for banks, and policy-document analysis for insurers."},
+            {"heading": "Manuals and contracts", "body": "Aviation maintenance manuals, and contract intelligence for legal teams."},
+            {"heading": "Commerce and product", "body": "Seasonal sales, finance reports from invoices and logs, and reliability work at Twilio and Atlassian."}
+          ]
+        },
+        {
+          "id": "s5",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "What the pipeline buys",
+          "points": [
+            "Fresher answers than parameter memory alone (Google Cloud).",
+            "Less expensive than retraining, with hot-swap sources (NVIDIA).",
+            "Source control and authorization levels stay with the developer (AWS).",
+            "Support, knowledge bases, and internal search can use one pattern (Databricks)."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "corporate_table",
+    "intent": "Light corporate briefing. A table holds the uses, so density is structured rather than stacked cards.",
+    "signature_slide": 4,
+    "deck": {
+      "schema_version": "1.0.0",
+      "title": "Retrieval-Augmented Generation (RAG): How It Works and Where Teams Use It",
+      "aspect_ratio": "16:9",
+      "theme": "corporate_light",
+      "slides": [
+        {
+          "id": "s1",
+          "layout": "title",
+          "variant": "left",
+          "kicker": "Student briefing",
+          "title": "Retrieval-Augmented Generation",
+          "subtitle": "How it works, and where teams use it"
+        },
+        {
+          "id": "s2",
+          "layout": "bullets",
+          "title": "A definition a team can use",
+          "points": [
+            "RAG fetches information from specific and relevant data sources before the model answers (NVIDIA).",
+            "It joins search or databases with a generative model (Google Cloud, Databricks).",
+            "Knowledge encoded in parameters stays static, and the model does not know your data (First Principles, Databricks)."
+          ]
+        },
+        {
+          "id": "s3",
+          "layout": "process",
+          "variant": "horizontal_steps",
+          "title": "Document preparation and chunking to prompt augmentation",
+          "steps": [
+            {"label": "Prepare", "detail": "Chunk the corpus."},
+            {"label": "Index", "detail": "Vector indexing."},
+            {"label": "Retrieve", "detail": "Find semantically similar sources."},
+            {"label": "Augment", "detail": "Add them to the prompt."}
+          ]
+        },
+        {
+          "id": "s4",
+          "layout": "table",
+          "title": "Where teams use RAG",
+          "columns": ["Team", "What they ask it to do"],
+          "rows": [
+            ["Customer support", "Answer from internal documentation"],
+            ["Banks", "Questions on AML and KYC regulations"],
+            ["Insurance", "Analyze policy documents"],
+            ["Aviation", "Search maintenance manuals"],
+            ["Legal", "Contract intelligence"],
+            ["Retail and finance", "Seasonal sales, and reports from invoices and logs"],
+            ["Product teams", "Twilio and Atlassian raise the reliability of generated content"]
+          ]
+        },
+        {
+          "id": "s5",
+          "layout": "closing",
+          "variant": "takeaway",
+          "title": "The operating advantages",
+          "points": [
+            "Fresher, more relevant answers (Google Cloud).",
+            "Less expensive than retraining, and sources can be hot-swapped (NVIDIA).",
+            "Developers set sources and authorization levels, and can troubleshoot a bad citation (AWS).",
+            "The pattern scales across support, knowledge bases, and internal search (Databricks)."
+          ]
+        }
+      ]
+    }
+  }
+]

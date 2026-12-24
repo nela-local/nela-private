@@ -1,0 +1,73 @@
+name: msme-trading-gst
+company: NELA Seed Co
+description: India GST trading MSME — debtors/creditors, cash/bank, sales/purchase, GST ledgers
+gst: true
+bill_wise: false
+fy_start: "2026-04-01"
+scales:
+  small:
+    n_debtors: 5
+    n_creditors: 3
+    n_days: 10
+    vouchers_per_day: 4
+    unicode_names: false
+    long_narration: false
+  medium:
+    n_debtors: 40
+    n_creditors: 25
+    n_days: 60
+    vouchers_per_day: 12
+    unicode_names: true
+    long_narration: true
+  large:
+    n_debtors: 200
+    n_creditors: 120
+    n_days: 180
+    vouchers_per_day: 25
+    unicode_names: true
+    long_narration: true
+groups:
+  - name: West Zone Debtors
+    parent: Sundry Debtors
+  - name: East Zone Debtors
+    parent: Sundry Debtors
+  - name: Local Creditors
+    parent: Sundry Creditors
+income_expense_ledgers:
+  - name: Sales
+    parent: Sales Accounts
+  - name: Purchase
+    parent: Purchase Accounts
+  - name: Freight Inward
+    parent: Direct Expenses
+  - name: Round Off
+    parent: Indirect Expenses
+  - name: Discount Allowed
+    parent: Indirect Expenses
+cash_bank_ledgers:
+  - name: Cash
+    parent: Cash-in-Hand
+  - name: HDFC Bank
+    parent: Bank Accounts
+  - name: ICICI Bank
+    parent: Bank Accounts
+gst_ledgers:
+  - name: CGST
+    parent: Duties & Taxes
+  - name: SGST
+    parent: Duties & Taxes
+  - name: IGST
+    parent: Duties & Taxes
+voucher_mix:
+  Sales: 0.35
+  Purchase: 0.25
+  Receipt: 0.15
+  Payment: 0.15
+  Contra: 0.04
+  Journal: 0.04
+  Credit Note: 0.01
+  Debit Note: 0.01
+amount:
+  min: 500
+  max: 250000
+  gst_rate: 0.18
