@@ -126,15 +126,10 @@ function extractArchive(archivePath, extractDir) {
   }
   if (archivePath.endsWith(".zip")) {
     if (process.platform === "win32") {
-      run(
-        "powershell",
-        [
-          "-NoProfile",
-          "-Command",
-          `Expand-Archive -Path '${archivePath.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`,
-        ],
-        root,
-      );
+      // PowerShell 7 Expand-Archive can fail on GitHub windows-latest with
+      // "Cannot find an overload for ExtractToDirectory". Windows tar is bsdtar
+      // and extracts zip archives reliably.
+      run("tar", ["-xf", archivePath, "-C", extractDir], root);
       return;
     }
     run("unzip", ["-q", archivePath, "-d", extractDir], root);
@@ -241,6 +236,9 @@ async function main() {
 
   log("Extracting archive…");
   extractArchive(archivePath, extractDir);
+  if (!fs.existsSync(extractDir) || fs.readdirSync(extractDir).length === 0) {
+    fail(`Extracted llama.cpp archive ${asset.name} was empty`);
+  }
   const payloadParent = findSingleTopLevelDir(extractDir);
   const payloadRoot = resolvePayloadRoot(payloadParent);
   if (!payloadRoot) {
