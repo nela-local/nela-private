@@ -69,5 +69,6 @@ export default function TallyReconnectModal() {
         </div>
       </div>
     </div>,
+    document.body,
   );
 }
